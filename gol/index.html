@@ -463,6 +463,20 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
   <div id="guiaBody"></div>
   <div class="row"><button id="bOnbAgain">Fazer os primeiros passos de novo</button></div>
 </div></div>
+<!-- PESQUISA DE PREÇO -->
+<style>button.mini{min-height:34px;font-size:13px;padding:0 10px;margin-top:6px;color:var(--acc)}
+.pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.pl a{justify-content:center;min-height:48px;font-size:15px}</style>
+<div class="sheet" id="preco"><div>
+  <div class="top"><b>Preço da peça</b><button class="ib" id="precoClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label for="pTermo">O que pesquisar (pode mudar)</label><input id="pTermo">
+  <div id="pAsk"></div>
+  <div class="pl" id="pLinks"></div>
+  <p class="note" id="pNota"></p>
+  <h3 style="margin-top:14px">Anotar um preço que encontrei</h3>
+  <div class="grid"><input id="pVal" type="number" step="0.01" inputmode="decimal" placeholder="Valor (R$)"><input id="pLoja" placeholder="Loja ou site"></div>
+  <div class="row"><button class="pri" id="bPSave">Guardar preço</button></div>
+  <div class="list" id="pHist"></div>
+</div></div>
 <div class="dlg" id="dlg"><div><p id="dlgTxt"></p><input id="dlgIn" type="number" inputmode="decimal" step="0.01" style="display:none;margin-bottom:8px"><div class="row"><button class="pri" id="dlgOk">Sim</button><button id="dlgNo">Cancelar</button></div></div></div>
 
 <script>
@@ -1060,7 +1074,7 @@ function itemStatus([k,n,km,mo]){
 function showMaint(){
   const o=odoNow();$('odo').innerHTML=(o!=null?fmt(o):'--')+'<small> km</small>';
   $('mList').innerHTML=ITENS.map(I=>{const s=itemStatus(I);const lim=[I[2]?fmt(I[2])+' km':'',I[3]?I[3]+' meses':''].filter(Boolean).join(' ou ');
-    return`<div class="mt"><div><b>${I[1]}</b><div class="tip">A cada ${lim}. ${esc(s.txt)}</div></div><button data-fiz="${I[0]}">Fiz hoje</button>${s.pct!=null?`<div class="bar"><i style="width:${Math.min(s.pct,1)*100}%;background:var(--${s.c==='b'?'bad':s.c==='w'?'warn':'ok'})"></i></div>`:''}</div>`}).join('');
+    return`<div class="mt"><div><b>${I[1]}</b><div class="tip">A cada ${lim}. ${esc(s.txt)}</div><button class="mini" data-preco="${esc(I[1])}">Ver preço</button></div><button data-fiz="${I[0]}">Fiz hoje</button>${s.pct!=null?`<div class="bar"><i style="width:${Math.min(s.pct,1)*100}%;background:var(--${s.c==='b'?'bad':s.c==='w'?'warn':'ok'})"></i></div>`:''}</div>`}).join('');
   document.querySelectorAll('[data-fiz]').forEach(b=>b.onclick=async()=>{const k=b.dataset.fiz,nm=ITENS.find(i=>i[0]===k)[1];if(!await ask(`Registrar "${nm}" feito hoje${odoNow()!=null?' com '+fmt(odoNow())+' km':''}?`))return;
     mt[k]={km:odoNow(),data:today()};store.set('mt',mt);sv.push({tipo:k,nome:nm,data:today(),km:odoNow(),desc:'',val:0,of:''});store.set('sv',sv);showMaint()});
   const oil=mt.oleo,rev=mt.rev;
@@ -1118,6 +1132,7 @@ function responder(raw){
   const q=norm(raw);const r=[];
   const code=raw.toUpperCase().match(/\b([PCBU][0-9][0-9A-F]{3})\b/);
   if(code){const i=dtcInfo(code[1]),cp=compOf(code[1]);return`${code[1]}: ${i.d}.${i.h?'\n'+i.h:''}${cp?`\n\nA peça: ${cp.n}. ${cp.o}\nSintomas comuns: ${cp.s}\nO que fazer: ${cp.f}`:''}\n\nNo Diagnóstico tem os botões para pesquisar e ver vídeos desse código.`}
+  if(has(q,'quanto custa','preco d','valor d','onde compro','onde comprar','mais barato')){const nm=raw.replace(/^(quanto custa|qual o pre[çc]o d[aoe]s?|valor d[aoe]s?|onde compro|onde comprar|mais barato)\s*/i,'').replace(/\?/g,'').trim()||'óleo do motor';setTimeout(()=>abrePreco(nm),400);return`Vou abrir a pesquisa de preço de "${termoPeca(nm)}". Lá tem Mercado Livre, Google Shopping, Preço da Hora Bahia e autopeças perto. Se achar um bom preço, anote: eu guardo a loja e a data.`}
   if(has(q,'oi','ola','bom dia','boa tarde','boa noite','e ai')&&q.length<20)return'Oi, Sr. Saulo! Sou o assistente do Gol. Posso falar do consumo, tanque, temperatura, bateria, falhas, sensores e manutenção. Pergunte, ou toque numa das sugestões.';
   if(has(q,'como esta','como ta','tudo bem com','resumo','situacao','saude','estado do carro','check')){
     if(!carOn)r.push(running?'O adaptador está ligado, mas o carro ainda não respondeu. Ligue a ignição.':'Não estou conectado ao carro agora. O que sei vem da última vez.');
@@ -1206,7 +1221,7 @@ $('ajSend').onclick=()=>ajAsk($('ajIn').value);$('ajIn').onkeydown=e=>{if(e.key=
 function showDtcs(codes){
   $('dtc').innerHTML=codes.length?codes.map(([c,tp])=>{const i=dtcInfo(c),cp=compOf(c),q=encodeURIComponent(c+' Gol G4 1.0');
     return`<div class="it"><span class="dot ${tp==='Pendente'?'w':'b'}"></span><div style="flex:1"><b>${esc(c)}</b> <span class="tip">(${tp})</span><br>${esc(i.d)}${i.h?`<div class="tip">${esc(i.h)}</div>`:''}
-    ${cp?`<details style="margin-top:6px"><summary class="tip" style="cursor:pointer;color:var(--acc)">O que é essa peça</summary><div class="tip" style="margin-top:6px"><b style="color:var(--ink)">${esc(cp.n)}</b><br>${esc(cp.o)}<br><b>Sintomas:</b> ${esc(cp.s)}<br><b>O que fazer:</b> ${esc(cp.f)}</div></details>`:''}
+    ${cp?`<details style="margin-top:6px"><summary class="tip" style="cursor:pointer;color:var(--acc)">O que é essa peça</summary><div class="tip" style="margin-top:6px"><b style="color:var(--ink)">${esc(cp.n)}</b><br>${esc(cp.o)}<br><b>Sintomas:</b> ${esc(cp.s)}<br><b>O que fazer:</b> ${esc(cp.f)}<br><button class="mini" data-preco="${esc(cp.n)}">Ver preço da peça</button></div></details>`:''}
     <div class="row" style="margin:8px 0 0"><a class="lk" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Pesquisar o código</a><a class="lk" href="https://www.youtube.com/results?search_query=${encodeURIComponent(c+' gol como resolver')}" target="_blank" rel="noopener">Ver vídeos</a></div></div></div>`}).join(''):'<p class="note">Nenhum código de falha. Tudo limpo.</p>';
 }
 // ---------- Injeção eletrônica ao vivo ----------
@@ -1387,7 +1402,7 @@ function showFicha(){
   const v=veicAtual(),f=store.get('ficha',null),o=store.get('veicOutro',{});
   const vi=f?.vin?vinInfo(f.vin):null;
   $('fichaTop').innerHTML=`<div class="g" style="margin-bottom:10px"><div class="n" style="font-size:19px;white-space:normal">${esc(v?v.nome:(o.nome||'Carro não identificado'))}</div><div class="mm">${esc(v?`${v.motor} · ${v.comb} · tanque de ${v.tanque} L`:`${o.disp?o.disp+' L · ':''}${o.tanque?'tanque de '+o.tanque+' L':''}`)}${f?`<br>Chassi: ${esc(f.vin||'o módulo não informa')}${vi?` · ${esc(vi.fab)}${vi.ano?' · ano-modelo '+vi.ano:''}`:''}<br>Lido do carro em ${esc(f.quando)}: ${f.sens} sensores, protocolo ${esc(f.proto||'--')}`:''}</div></div>`;
-  if(v){$('ficha').innerHTML=v.ficha.map(([t,txt,mk,obs])=>`<div><b>${esc(t)}</b><div class="tip" style="color:var(--ink)">${esc(txt)}</div>${obs?`<div class="tip">${esc(obs)}</div>`:''}${mk&&MARCAS[mk]?`<div class="tip"><b>Marcas boas:</b> ${esc(MARCAS[mk])}</div>`:''}</div>`).join('')}
+  if(v){$('ficha').innerHTML=v.ficha.map(([t,txt,mk,obs])=>`<div><b>${esc(t)}</b><div class="tip" style="color:var(--ink)">${esc(txt)}</div>${obs?`<div class="tip">${esc(obs)}</div>`:''}${mk&&MARCAS[mk]?`<div class="tip"><b>Marcas boas:</b> ${esc(MARCAS[mk])}</div>`:''}<button class="mini" data-preco="${esc(t)}">Ver preço</button></div>`).join('')}
   else{$('ficha').innerHTML=`<p class="note">Este modelo ainda não tem ficha pronta no app. Anote abaixo o que diz o manual do seu carro, e o app guarda para você.</p>`+[['oleo','Óleo do motor (viscosidade, norma e litros)'],['cambio','Óleo do câmbio'],['arref','Líquido de arrefecimento'],['freio','Fluido de freio'],['pneus','Calibragem dos pneus'],['velas','Velas']].map(([k,l])=>`<label>${l}</label><input data-fic="${k}" value="${esc(o[k]||'')}"><div class="tip"><b>Marcas boas:</b> ${esc(MARCAS[k==='oleo'?'oleo':k]||'').replace(/ Sempre com.*$/,'')}</div>`).join('');
     document.querySelectorAll('[data-fic]').forEach(i=>i.onchange=()=>{const x=store.get('veicOutro',{});x[i.dataset.fic]=i.value;store.set('veicOutro',x)})}
 }
@@ -1420,6 +1435,7 @@ const GUIA=[
  ['Sensores','Todos os sensores que o carro libera, separados por sistema, com o menor e o maior valor. Borda amarela ou vermelha quer dizer fora do normal. (Só no perfil completo.)'],
  ['Manutenção e Revisão','Coloque o km do painel uma vez. Registre cada serviço (óleo, peças, valor, oficina). Os lembretes avisam por km ou por tempo. A ficha do carro diz o óleo certo e marcas boas. Em "Documentos e prazos" anote IPVA, licenciamento, seguro e CNH.'],
  ['Assistente','O botão laranja redondo. Pergunte do jeito que falaria: "como está o carro?", "quanto tem no tanque?", "o que é P0171?", "qual óleo usar?". Ele responde com os dados do seu carro e funciona sem internet.'],
+ ['Preço das peças','Em cada peça da ficha, dos lembretes e dos códigos tem o botão "Ver preço". Na primeira vez o app pergunta se pode pesquisar na internet. Ele já monta o nome certo da peça para o seu carro e abre o Mercado Livre, o Google Shopping, o Preço da Hora Bahia (que mostra a loja e o dia da última venda) e as autopeças perto de você. Achou um bom preço? Anote o valor e a loja: o app guarda e mostra o mais barato.'],
  ['Avisos e voz','Os avisos aparecem no alto da tela. Cada um fala no máximo 10 vezes, com cada vez mais tempo entre uma e outra. "Entendi" cala aquele aviso. O alto-falante no topo liga e desliga a voz.'],
  ['Internet','O carro funciona sem internet. A internet serve para o mapa, traçar trajeto, achar postos e pesquisar códigos. Em Mais → Mapa e internet você escolhe "só o necessário", "só no Wi-Fi" ou "nunca", e vê quantos MB o app usou no mês.'],
  ['Cópia de segurança','Em Mais → Dados do app, toque em "Salvar cópia de segurança" de vez em quando. Se trocar de celular, é só restaurar.'],
@@ -1503,6 +1519,39 @@ $('bOnbAgain').onclick=abreOnb;
 aplicaVeic();showFicha();showDocs();
 if(!store.get('onbFeito',false))abreOnb();
 setTimeout(docsAlert,6000);
+
+// ---------- Pesquisa de preço das peças ----------
+// O app não puxa preço sozinho (Mercado Livre e Preço da Hora não abrem isso para apps de fora).
+// Ele monta o nome certo da peça, pergunta se pode usar a internet e abre as buscas; o dono anota o que achou.
+function carroTermo(){const v=veicAtual();return v?'Gol G4 1.0':(store.get('veicOutro',{}).nome||'')}
+function termoPeca(nome){nome=nome.replace(/^(a|o|as|os|um|uma)\s+/i,'');const n=norm(nome),c=carroTermo(),v=veicAtual();
+  const T=[['oleo do motor',v?'óleo 5W40 VW 502 00 4 litros':'óleo do motor '+c],['troca de oleo',v?'óleo 5W40 VW 502 00 4 litros':'óleo do motor '+c],['filtro de oleo','filtro de óleo '+c],['oleo do cambio',v?'óleo câmbio 75W80 GL-4 2 litros':'óleo de câmbio '+c],
+   ['arrefecimento',v?'aditivo radiador G12 rosa pronto para uso':'aditivo radiador '+c],['agua e aditivo',v?'aditivo radiador G12 rosa pronto para uso':'aditivo radiador '+c],['fluido de freio','fluido de freio DOT 4'],
+   ['cabos de vela','cabo de vela '+c],['vela','vela de ignição '+c+(v?' flex':'')],['correia dentada','kit correia dentada tensor '+c+(v?' 8V':'')],['correia do alternador','correia do alternador '+c],
+   ['pastilha','pastilha de freio dianteira '+c],['bateria','bateria '+c],['pneu',v?'pneu 175/70 R13':'pneu '+c],['filtro de ar','filtro de ar '+c],['filtro de combustivel','filtro de combustível '+c],
+   ['filtro de cabine','filtro de cabine ar condicionado '+c],['embreagem','kit embreagem '+c],['limpeza de bicos','limpeza de bicos injetores'],['alinhamento','alinhamento e balanceamento']];
+  for(const[k,t]of T)if(n.includes(k))return t;
+  return nome.split(' (')[0].replace(/^(Troca de |Revisão geral do )/,'')+' '+c}
+let pAtual='';
+function abrePreco(nome){pAtual=termoPeca(nome);$('pTermo').value=pAtual;$('preco').classList.add('on');renderPreco()}
+function renderPreco(){
+  const ok=store.get('precoOk',null),t=$('pTermo').value.trim(),q=encodeURIComponent(t);
+  if(ok==null){$('pAsk').innerHTML=`<div class="g" style="margin:10px 0"><b>Posso pesquisar o preço na internet?</b><div class="tip">Vou abrir o Mercado Livre, o Google Shopping e o Preço da Hora Bahia já com o nome da peça. Gasta pouca internet.</div><div class="row"><button class="pri" id="pSim">Pode pesquisar</button><button id="pNao">Agora não</button></div></div>`;$('pLinks').innerHTML='';$('pNota').textContent='';
+    $('pSim').onclick=()=>{store.set('precoOk',true);renderPreco()};$('pNao').onclick=()=>{store.set('precoOk',false);renderPreco()};}
+  else if(!ok){$('pAsk').innerHTML=`<p class="note">A pesquisa na internet está desligada. <button class="mini" id="pLiga">Ligar pesquisa</button></p>`;$('pLinks').innerHTML='';$('pNota').textContent='';$('pLiga').onclick=()=>{store.set('precoOk',true);renderPreco()}}
+  else{$('pAsk').innerHTML='';
+    const near=gps?`@${gps.lat},${gps.lon},14z`:'';
+    $('pLinks').innerHTML=`<a class="lk" href="https://lista.mercadolivre.com.br/${encodeURIComponent(t.replace(/\s+/g,'-'))}" target="_blank" rel="noopener">Mercado Livre</a><a class="lk" href="https://www.google.com/search?tbm=shop&q=${q}" target="_blank" rel="noopener">Google Shopping</a><a class="lk" id="pPH" href="https://precodahora.ba.gov.br/" target="_blank" rel="noopener">Preço da Hora Bahia</a><a class="lk" href="https://www.google.com/maps/search/autope%C3%A7as/${near}" target="_blank" rel="noopener">Autopeças perto</a>`;
+    $('pNota').textContent=navigator.onLine?'No Preço da Hora, o nome da peça já vai copiado: é só colar na busca. Lá aparece a loja, o endereço e o dia da última venda.':'Sem internet agora. As buscas abrem quando tiver sinal; dá para anotar preço mesmo assim.';
+    $('pPH').onclick=()=>{try{navigator.clipboard.writeText(t)}catch(e){}toast('Nome da peça copiado. Cole na busca do Preço da Hora.')};}
+  const h=(store.get('precos',{})[t]||[]);const min=h.length?Math.min(...h.map(x=>x.v)):null;
+  $('pHist').innerHTML=h.length?h.slice().reverse().map(x=>`<div class="it"><span class="dot ${x.v===min?'ok':''}"></span><div><b>R$ ${fmt(x.v,2)}</b> · ${esc(x.loja||'sem loja')}<div class="tip">${esc(x.d)}${x.v===min?' · mais barato anotado':''}</div></div></div>`).join(''):'<p class="note">Nenhum preço anotado para essa peça ainda.</p>';
+}
+$('pTermo').oninput=()=>renderPreco();
+$('bPSave').onclick=()=>{const v=parseFloat(String($('pVal').value).replace(',','.'));if(!(v>0))return;const t=$('pTermo').value.trim(),all=store.get('precos',{});(all[t]||(all[t]=[])).push({v,loja:$('pLoja').value.trim(),d:new Date().toLocaleDateString('pt-BR')});store.set('precos',all);$('pVal').value='';$('pLoja').value='';renderPreco();toast('Preço guardado.')};
+$('precoClose').onclick=()=>$('preco').classList.remove('on');$('preco').onclick=e=>{if(e.target.id==='preco')$('precoClose').onclick()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-preco]');if(b){e.preventDefault();e.stopPropagation();abrePreco(b.dataset.preco)}},true);
+showFicha();showMaint();
 
 showTrip();showHist();
 if(!('serial' in navigator)&&!('bluetooth' in navigator))setSt('abra no Chrome do Android',false);
