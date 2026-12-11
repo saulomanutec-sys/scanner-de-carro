@@ -1,5 +1,5 @@
 // Guarda o app no celular (funciona sem internet) e guarda os pedaços de mapa já vistos ou baixados.
-const C='scanner-gol-v9',M='gol-mapa-v1';
+const C='scanner-gol-v10',M='gol-mapa-v1';
 const F=['./','index.html','dtc.js','comp.js','veic.js','manifest.json','icon-192.png','icon-512.png'];
 const MAPA=['unpkg.com','tiles.openfreemap.org'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
