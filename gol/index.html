@@ -22,10 +22,12 @@ h2{font-size:17px;margin:22px 0 10px}h3{font-size:15px;margin:0 0 10px;color:var
 .note,.tip{font-size:14px;color:var(--mute)}
 a.lk{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--acc);text-decoration:none;font-size:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.row>button{flex:1 1 auto}
+body.simples .tec{display:none!important}body.simples nav{grid-template-columns:repeat(4,1fr)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="dtc.js"></script>
 <script src="comp.js"></script>
+<script src="veic.js"></script>
 </head>
 <body>
 
@@ -44,6 +46,7 @@ header h1{font-size:18px;margin:0;flex:1}
 <header>
   <h1>Gol Meia Lua</h1>
   <button class="chip" id="conChip" aria-label="Conexão Bluetooth"><i></i><span id="st">desconectado</span></button>
+  <button class="ib" id="bAjuda" aria-label="Guia do app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></button>
   <button class="ib" id="bVoz" aria-label="Voz dos avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="vozOn" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path id="vozOff" d="M16 9l5 6M21 9l-5 6" style="display:none"/></svg></button>
 </header>
 <div class="seg" id="seg"><button class="on" data-m="bordo">Computador de Bordo</button><button data-m="manut">Manutenção e Revisão</button></div>
@@ -193,14 +196,14 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
     <p class="note">Cada peça do sistema, o que ela faz e como está agora. Toque numa peça para entender.</p>
     <div class="list" id="inj"></div></div>
   <div class="card"><h3>Códigos de falha</h3><div class="list" id="dtc"><p class="note">Aparecem aqui depois do check-up.</p></div></div>
-  <div class="card"><h3>Cilindros</h3>
+  <div class="card tec"><h3>Cilindros</h3>
     <div class="cyl" id="cyl"><div><b>—</b><span>Cil. 1</span></div><div><b>—</b><span>Cil. 2</span></div><div><b>—</b><span>Cil. 3</span></div><div><b>—</b><span>Cil. 4</span></div></div>
     <p class="tip" id="cylTip">Contagem de falha de queima em cada cilindro, se o módulo do Gol informar.</p></div>
   <div class="card"><h3>Avisos recentes</h3><div class="list" id="alHist"><p class="note">Nenhum aviso ainda.</p></div></div>
-  <div class="card"><h3>Monitores (prontos e não prontos)</h3>
+  <div class="card tec"><h3>Monitores (prontos e não prontos)</h3>
     <p class="note">São os testes que o próprio módulo faz no carro. "Não pronto" é normal logo depois de apagar falhas ou desligar a bateria.</p>
     <div class="list" id="mon"></div></div>
-  <div class="card"><h3>Momento da falha</h3><div class="list" id="ff"><p class="note">Como o motor estava quando a luz acendeu.</p></div></div>
+  <div class="card tec"><h3>Momento da falha</h3><div class="list" id="ff"><p class="note">Como o motor estava quando a luz acendeu.</p></div></div>
   <div class="card"><h3>Identificação do carro</h3><div class="list" id="info"></div>
     <div class="row"><button id="bCopy">Copiar relatório</button></div></div>
 </section>
@@ -222,13 +225,20 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0}.leg i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
 </style>
 <section class="tab" id="t-ajustes">
-  <details class="card" open><summary>Gráfico ao vivo<span>2 sensores juntos</span></summary>
+  <details class="card"><summary>Jeito de usar<span>simples ou completo, tamanho da letra</span></summary>
+    <label for="perfil">Perfil</label>
+    <select id="perfil"><option value="completo">Completo: todas as ferramentas</option><option value="simples">Simples: só o principal, explicado fácil</option></select>
+    <label for="letra">Tamanho da letra</label>
+    <select id="letra"><option value="1">Normal</option><option value="1.12">Grande</option><option value="1.25">Muito grande</option></select>
+    <div class="row"><button id="bGuia2">Abrir o guia do app</button></div>
+  </details>
+  <details class="card tec" open><summary>Gráfico ao vivo<span>2 sensores juntos</span></summary>
     <div class="grid" style="margin-top:12px"><select id="gA" aria-label="Linha laranja"></select><select id="gB" aria-label="Linha azul"></select></div>
     <div class="leg"><span><i style="background:#ff7a1a"></i><b id="lgA"></b></span><span><i style="background:#4db8ff"></i><b id="lgB"></b></span></div>
     <div class="fig"><canvas id="chart"></canvas></div>
     <p class="note">Últimos 3 minutos. Bom para ver a sonda lambda oscilando ou a temperatura subindo.</p>
   </details>
-  <details class="card"><summary>Desempenho<span>0 a 100, retomada, frenagem</span></summary>
+  <details class="card tec"><summary>Desempenho<span>0 a 100, retomada, frenagem</span></summary>
     <p class="note">Só em lugar seguro e vazio. O tempo é medido pela velocidade que o próprio módulo informa.</p>
     <div class="row"><button class="pri" data-pf="0100">0 a 100 e 400 m</button><button data-pf="4080">Retomada 40 a 80</button><button data-pf="freio">Frenagem 60 a 0</button></div>
     <div class="g"><div class="l">Situação</div><div class="n" id="pStat" style="font-size:19px;white-space:normal">Escolha um teste</div><div class="mm" id="pLive"></div></div>
@@ -239,7 +249,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
     <p class="note" id="batRes">Com o motor desligado e a ignição ligada, toque no botão e dê a partida em até 10 segundos.</p>
     <div class="list" id="batHist"></div>
   </details>
-  <details class="card"><summary>Gravação de dados<span>planilha para o Excel</span></summary>
+  <details class="card tec"><summary>Gravação de dados<span>planilha para o Excel</span></summary>
     <div class="row"><button class="pri" id="bRec">Começar a gravar</button><button id="bCsv">Baixar planilha</button><button id="bRecClr">Apagar</button></div>
     <p class="note" id="recInfo">Grava um ponto por segundo: velocidade, rotação, temperatura, sensores e consumo.</p>
   </details>
@@ -248,9 +258,12 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
     <select id="net"><option value="normal">Só o necessário, no Wi-Fi ou nos dados (recomendado)</option><option value="wifi">Só no Wi-Fi</option><option value="nunca">Nunca usar internet</option></select>
     <p class="note">Sem internet, tudo do carro continua funcionando. A internet só serve para o mapa, para traçar o trajeto, achar postos e pesquisar códigos. Mapa já visto ou baixado fica guardado e não gasta de novo.</p>
     <div class="g"><div class="l">Internet usada pelo app neste mês</div><div class="n" id="netMB">0<small> MB</small></div><div class="mm" id="mapInfo"></div></div>
+    <div class="g" style="margin-top:10px"><div class="l">Conexão agora</div><div class="n" id="netNow" style="font-size:18px;white-space:normal">--</div></div>
+    <label class="chk"><input type="checkbox" id="autoMap" checked> Baixar o mapa do trajeto sozinho quando entrar num Wi-Fi</label>
+    <p class="note">A troca entre Wi-Fi e dados móveis quem faz é o próprio Android: ele volta para um Wi-Fi conhecido sozinho e usa os dados quando o Wi-Fi some. Para isso funcionar bem, deixe ligado no celular "Ativar Wi-Fi automaticamente" e "Mudar para dados móveis quando o Wi-Fi estiver fraco" (o nome muda um pouco em cada marca de celular). O app percebe a troca e se ajusta: coisas pesadas só no Wi-Fi.</p>
     <div class="row"><button class="danger" id="bMapClr">Apagar mapas guardados</button></div>
   </details>
-  <details class="card"><summary>HUD para o para-brisa<span>números grandes à noite</span></summary>
+  <details class="card tec"><summary>HUD para o para-brisa<span>números grandes à noite</span></summary>
     <p class="note">Coloque o celular deitado no painel, embaixo do vidro. Use a opção "HUD espelhado" nos ajustes para ler pelo reflexo.</p>
     <div class="row"><button class="pri" id="bHud">Abrir HUD</button></div>
   </details>
@@ -265,7 +278,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
     <label for="massa">Peso do carro com pessoas (kg), para a potência</label><input id="massa" type="number" step="10" inputmode="numeric" value="1000">
     <label class="chk"><input type="checkbox" id="hudMir"> HUD espelhado (para refletir no vidro)</label>
   </details>
-  <details class="card"><summary>Acertar o consumo<span>tanque cheio a tanque cheio</span></summary>
+  <details class="card tec"><summary>Acertar o consumo<span>tanque cheio a tanque cheio</span></summary>
     <p class="note">Encha o tanque até desarmar, toque em "Enchi o tanque" e zere a viagem. Rode normal. Na próxima vez que encher até desarmar, digite os litros que a bomba marcou.</p>
     <label for="real">Litros que entraram na bomba</label><input id="real" type="number" step="0.01" inputmode="decimal" placeholder="Ex.: 32,5">
     <div class="row"><button class="pri" id="bCal">Corrigir com esse número</button></div>
@@ -279,7 +292,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
     <div class="row"><button class="pri" id="bBak">Salvar cópia de segurança</button><label style="margin:0;flex:1"><span style="display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink)">Restaurar cópia</span><input type="file" id="fRest" accept=".json,application/json" style="display:none"></label></div>
     <p class="note" id="bakInfo"></p>
   </details>
-  <details class="card"><summary>Terminal e registro técnico<span>para quem entende</span></summary>
+  <details class="card tec"><summary>Terminal e registro técnico<span>para quem entende</span></summary>
     <div class="grid" style="margin-top:12px"><input id="tCmd" placeholder="Ex.: 010C, ATRV" autocapitalize="characters"><button id="bTerm">Enviar</button></div>
     <pre id="tOut"></pre>
     <p class="note">Registro técnico (me mande um print se algo der errado):</p><pre id="log"></pre>
@@ -290,7 +303,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
   <button class="on" data-t="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></svg>Painel</button>
   <button data-t="viagem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20L10 4M19 20L14 4M12 7v2M12 12v2M12 17v2"/></svg>Viagem</button>
   <button data-t="diag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Diagnóstico</button>
-  <button data-t="sensores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Sensores</button>
+  <button data-t="sensores" class="tec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Sensores</button>
   <button data-t="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mais</button>
 </nav>
 </div>
@@ -316,6 +329,15 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
     <div class="g"><div class="l">Última revisão do motor</div><div class="n" id="hRev">não registrada</div><div class="mm" id="hRev2"></div></div>
     <div class="g"><div class="l">Gasto com manutenção</div><div class="n" id="hCost">R$ 0</div><div class="mm">tudo que foi registrado</div></div>
   </div></div>
+  <div class="card"><h3>Ficha do carro</h3>
+    <div id="fichaTop"></div>
+    <div class="list" id="ficha"></div>
+    <p class="note">As informações vêm do manual do fabricante. Na dúvida, confira no manual do seu carro ou com o mecânico de confiança.</p>
+  </div>
+  <div class="card"><h3>Documentos e prazos</h3>
+    <p class="note">O app avisa 30 dias antes de vencer.</p>
+    <div id="docs"></div>
+  </div>
   <details class="card"><summary>Registrar serviço<span>óleo, peças, revisão</span></summary>
     <label for="svTipo">O que foi feito</label><select id="svTipo"></select>
     <div class="grid"><div><label for="svData">Data</label><input id="svData" type="date"></div><div><label for="svKm">Km do painel</label><input id="svKm" type="number" inputmode="numeric"></div></div>
@@ -416,6 +438,30 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
   <p class="note" id="rotaInfo">O trajeto sai da sua posição no GPS. Precisa de internet só para traçar.</p>
   <div class="row"><button id="bMapDl">Baixar mapa do trajeto</button></div>
   <p class="note" id="mapDlInfo">Baixa só a faixa da estrada, para o mapa funcionar sem sinal. Melhor fazer no Wi-Fi.</p>
+</div></div>
+<!-- PRIMEIRO USO -->
+<style>
+#onb{position:fixed;inset:0;z-index:11;background:var(--bg);display:none;flex-direction:column}#onb.on{display:flex}
+.onbtop{padding:14px 16px 6px}.dots{display:flex;gap:6px;margin-top:10px}.dots i{flex:1;height:4px;border-radius:2px;background:var(--line)}.dots i.on{background:var(--acc)}
+#onbBody{flex:1;overflow:auto;padding:8px 16px 16px;max-width:620px;width:100%;margin:0 auto}
+#onbBody h2{font-size:22px;margin:8px 0 10px}#onbBody p,#onbBody li{font-size:16px}#onbBody li{margin:6px 0}
+.onbnav{display:flex;gap:10px;padding:12px 16px 18px;border-top:1px solid var(--line);max-width:620px;width:100%;margin:0 auto}.onbnav button{flex:1;min-height:52px;font-size:16px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);margin:10px 0;cursor:pointer}
+.opt.on{border-color:var(--acc)}.opt b{display:block;font-size:17px;color:var(--ink)}.opt input{width:22px;min-height:22px;margin-top:3px;accent-color:var(--acc)}
+.passo{counter-reset:p;padding:0;list-style:none}.passo li{counter-increment:p;display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.passo li::before{content:counter(p);flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#14100c;font-weight:800;display:grid;place-items:center}
+</style>
+<div id="onb">
+  <div class="onbtop"><b style="font-size:15px;color:var(--mute)">Primeiros passos</b><div class="dots" id="onbDots"></div></div>
+  <div id="onbBody"></div>
+  <div class="onbnav"><button id="onbBack">Voltar</button><button class="pri" id="onbNext">Próximo</button></div>
+</div>
+
+<!-- GUIA -->
+<div class="sheet" id="guia"><div>
+  <div class="top"><b>Guia do app</b><button class="ib" id="guiaClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="guiaBody"></div>
+  <div class="row"><button id="bOnbAgain">Fazer os primeiros passos de novo</button></div>
 </div></div>
 <div class="dlg" id="dlg"><div><p id="dlgTxt"></p><input id="dlgIn" type="number" inputmode="decimal" step="0.01" style="display:none;margin-bottom:8px"><div class="row"><button class="pri" id="dlgOk">Sim</button><button id="dlgNo">Cancelar</button></div></div></div>
 
@@ -1114,6 +1160,10 @@ function responder(raw){
     const m=store.get('mis',null);const pc=lastDtcs.filter(x=>/^P030[0-4]/.test(x[0]));
     return(pc.length?'Códigos de falha de queima: '+pc.map(x=>x[0]).join(', ')+'.\n':'')+(m&&m.some(x=>x>0)?'Contagem por cilindro: '+m.map((x,i)=>`cil. ${i+1}: ${x}`).join(', ')+'.\n':'')+'Se um cilindro falha, troque a vela ou o cabo dele de lugar com outro: se a falha mudar de cilindro, achou a peça ruim. Se não mudar, pode ser o bico.';
   }
+  if(has(q,'qual oleo','oleo certo','que oleo','oleo do motor','oleo usar','oleo do cambio','oleo da caixa','marca','fluido de freio','aditivo','qual pneu','calibr','qual vela')){
+    const v=veicAtual();if(!v)return'Seu carro ainda não tem ficha pronta no app. Veja o manual e anote na Ficha do carro, em Manutenção e Revisão. Marcas boas de óleo: '+MARCAS.oleo;
+    const pick=has(q,'cambio','caixa')?'Óleo do câmbio':has(q,'freio')?'Fluido de freio':has(q,'aditivo','radiador')?'Líquido de arrefecimento':has(q,'pneu','calibr')?'Pneus':has(q,'vela')?'Velas':'Óleo do motor';
+    const it=v.ficha.find(x=>x[0]===pick)||v.ficha[0];return`${it[0]} do ${v.nome}: ${it[1]}${it[3]?'\n'+it[3]:''}${it[2]&&MARCAS[it[2]]?'\nMarcas boas: '+MARCAS[it[2]]:''}`}
   for(const I of ITENS){const nm=norm(I[1]).split(' ')[0+(I[0]==='oleo'?3:0)]||'';if(has(q,I[0]==='oleo'?'oleo':I[0]==='correia'?'correia dentada':I[0]==='velas'?'vela':I[0]==='freio'?'fluido de freio':I[0]==='alinh'?'alinhamento':I[0]==='pneus'?'pneu':I[0]==='bat'?'xxxx':I[0]==='rev'?'revisao':I[0]==='ar'?'filtro de ar':I[0]==='comb'?'filtro de combustivel':'xxxx')){const st=itemStatus(I);return`${I[1]}: ${st.txt}. Intervalo: a cada ${I[2]?fmt(I[2])+' km':''}${I[2]&&I[3]?' ou ':''}${I[3]?I[3]+' meses':''}.`}}
   if(has(q,'manutenc','troca','vencendo','vencid','lembrete')){
     const ls=ITENS.map(I=>[I,itemStatus(I)]).filter(([I,s])=>s.pct!=null).sort((x,y)=>y[1].pct-x[1].pct).slice(0,4);
@@ -1140,7 +1190,7 @@ function responder(raw){
   if(has(q,'ajuda','o que voce faz','o que sabe','pode fazer'))return'Eu respondo com os dados do seu Gol: consumo, tanque e autonomia, temperatura, bateria, falhas e códigos (ex.: "o que é P0302"), cilindros, sensores (sonda, MAP, borboleta, correções), manutenção, custos, viagem e desempenho.';
   return'Ainda não sei responder isso. Tente perguntar sobre consumo, tanque, temperatura, bateria, falhas, um código como P0171, sensores ou manutenção.';
 }
-const SUG=['Como está o carro?','Consumo','Quanto tem no tanque?','Temperatura','Bateria','Tem falha?','Próximas manutenções','O que é a sonda lambda?'];
+const SUG=['Como está o carro?','Consumo','Quanto tem no tanque?','Qual óleo usar?','Tem falha?','Próximas manutenções','Temperatura','Bateria'];
 function ajAdd(t,me){const d=document.createElement('div');d.className='msg '+(me?'me':'aj');d.textContent=t;$('ajMsgs').appendChild(d);d.scrollIntoView({block:'end'})}
 function ajAsk(t){t=t.trim();if(!t)return;ajAdd(t,true);$('ajIn').value='';const r=responder(t);setTimeout(()=>{ajAdd(r);if(vozOn())speak(r.replace(/•/g,''))},250)}
 $('ajChips').innerHTML=SUG.map(s=>`<button>${s}</button>`).join('');
@@ -1284,7 +1334,7 @@ $('bMapDl').onclick=async()=>{
     const set=new Set();
     for(let z=5;z<=13;z++){const buf=z>=12?1:0;let last='';for(let i=0;i<r.coords.length;i++){const[x,y]=tileXY(r.coords[i][0],r.coords[i][1],z);const k=x+'/'+y;if(k===last)continue;last=k;for(let dx=-buf;dx<=buf;dx++)for(let dy=-buf;dy<=buf;dy++)set.add(z+'/'+(x+dx)+'/'+(y+dy))}}
     const list=[...set];const mb=list.length*0.045;
-    if(!await ask(`Baixar o mapa do trajeto? São ${list.length} pedaços, mais ou menos ${fmt(mb,0)} MB. Melhor no Wi-Fi.`))return;
+    if(!$('bMapDl').dataset.auto&&!await ask(`Baixar o mapa do trajeto? São ${list.length} pedaços, mais ou menos ${fmt(mb,0)} MB. Melhor no Wi-Fi.`))return;
     $('bMapDl').disabled=true;let ok=0,bytes=0;
     for(let i=0;i<list.length;i+=6){await Promise.all(list.slice(i,i+6).map(async t=>{const[z,x,y]=t.split('/');try{const res=await fetch(tpl.replace('{z}',z).replace('{x}',x).replace('{y}',y));const b=await res.clone().arrayBuffer();bytes+=b.byteLength;ok++}catch(e){}}));
       $('mapDlInfo').textContent=`Baixando… ${Math.round((i+6)/list.length*100)}% (${fmt(bytes/1048576,1)} MB)`;if(bytes>60*1048576)break}
@@ -1319,6 +1369,140 @@ $('bTv').onclick=async()=>{
   if(map)setTimeout(()=>map.resize(),300);
 };
 $('tvSair').onclick=async()=>{$('tv').classList.remove('on');clearInterval(tvT);stopGps();try{await document.exitFullscreen?.()}catch(e){}};
+
+// ---------- Perfil de uso e tamanho da letra ----------
+function aplicaPerfil(){const p=store.get('perfil','completo');document.body.classList.toggle('simples',p==='simples');$('perfil').value=p;
+  if(p==='simples'&&$('t-sensores').classList.contains('on'))document.querySelector('nav button[data-t=painel]').click()}
+function aplicaLetra(){const z=store.get('letra','1');$('letra').value=z;document.body.style.zoom=z}
+$('perfil').onchange=()=>{store.set('perfil',$('perfil').value);aplicaPerfil()};$('letra').onchange=()=>{store.set('letra',$('letra').value);aplicaLetra()};
+aplicaPerfil();aplicaLetra();
+
+// ---------- Perfil do carro e ficha ----------
+const veicAtual=()=>VEIC[store.get('veic','gol-g4-10')]||null;
+function aplicaVeic(){const v=veicAtual(),o=store.get('veicOutro',{});
+  const disp=v?v.disp:parseFloat(o.disp)||0,tanque=v?v.tanque:parseFloat(o.tanque)||0;
+  if(disp)$('disp').value=disp,store.set('disp',String(disp));if(tanque)$('cap').value=tanque,store.set('cap',String(tanque));
+  document.querySelector('header h1').textContent=store.get('apelido','')||(v?v.nome.replace('VW ',''):o.nome)||'Meu carro'}
+function showFicha(){
+  const v=veicAtual(),f=store.get('ficha',null),o=store.get('veicOutro',{});
+  const vi=f?.vin?vinInfo(f.vin):null;
+  $('fichaTop').innerHTML=`<div class="g" style="margin-bottom:10px"><div class="n" style="font-size:19px;white-space:normal">${esc(v?v.nome:(o.nome||'Carro não identificado'))}</div><div class="mm">${esc(v?`${v.motor} · ${v.comb} · tanque de ${v.tanque} L`:`${o.disp?o.disp+' L · ':''}${o.tanque?'tanque de '+o.tanque+' L':''}`)}${f?`<br>Chassi: ${esc(f.vin||'o módulo não informa')}${vi?` · ${esc(vi.fab)}${vi.ano?' · ano-modelo '+vi.ano:''}`:''}<br>Lido do carro em ${esc(f.quando)}: ${f.sens} sensores, protocolo ${esc(f.proto||'--')}`:''}</div></div>`;
+  if(v){$('ficha').innerHTML=v.ficha.map(([t,txt,mk,obs])=>`<div><b>${esc(t)}</b><div class="tip" style="color:var(--ink)">${esc(txt)}</div>${obs?`<div class="tip">${esc(obs)}</div>`:''}${mk&&MARCAS[mk]?`<div class="tip"><b>Marcas boas:</b> ${esc(MARCAS[mk])}</div>`:''}</div>`).join('')}
+  else{$('ficha').innerHTML=`<p class="note">Este modelo ainda não tem ficha pronta no app. Anote abaixo o que diz o manual do seu carro, e o app guarda para você.</p>`+[['oleo','Óleo do motor (viscosidade, norma e litros)'],['cambio','Óleo do câmbio'],['arref','Líquido de arrefecimento'],['freio','Fluido de freio'],['pneus','Calibragem dos pneus'],['velas','Velas']].map(([k,l])=>`<label>${l}</label><input data-fic="${k}" value="${esc(o[k]||'')}"><div class="tip"><b>Marcas boas:</b> ${esc(MARCAS[k==='oleo'?'oleo':k]||'').replace(/ Sempre com.*$/,'')}</div>`).join('');
+    document.querySelectorAll('[data-fic]').forEach(i=>i.onchange=()=>{const x=store.get('veicOutro',{});x[i.dataset.fic]=i.value;store.set('veicOutro',x)})}
+}
+
+// ---------- Documentos e prazos ----------
+const DOCS=[['ipva','IPVA'],['lic','Licenciamento'],['seguro','Seguro do carro'],['cnh','CNH (carteira de motorista)']];
+function showDocs(){const d=store.get('docs',{});const hoje=new Date();
+  $('docs').innerHTML=DOCS.map(([k,n])=>{const v=d[k]||'';let st='',tx='';if(v){const[y,m,dd]=v.split('-').map(Number);const dias=Math.round((new Date(y,m-1,dd)-hoje)/864e5);st=dias<0?'b':dias<=30?'w':'ok';tx=dias<0?`venceu há ${-dias} dias`:dias===0?'vence hoje':`faltam ${dias} dias`}
+    return`<div class="mt"><div><b>${n}</b><div class="tip">${v?esc(dBR(v))+' · '+tx:'sem data'}</div></div><input type="date" data-doc="${k}" value="${esc(v)}" style="width:150px;min-height:40px">${st?`<div class="bar"><i style="width:100%;background:var(--${st==='b'?'bad':st==='w'?'warn':'ok'})"></i></div>`:''}</div>`}).join('');
+  document.querySelectorAll('[data-doc]').forEach(i=>i.onchange=()=>{const x=store.get('docs',{});x[i.dataset.doc]=i.value;store.set('docs',x);showDocs()})}
+function docsAlert(){const d=store.get('docs',{}),hoje=new Date();const v=DOCS.filter(([k])=>{if(!d[k])return false;const[y,m,dd]=d[k].split('-').map(Number);return(new Date(y,m-1,dd)-hoje)/864e5<=30});if(v.length)alerta('docs',v.map(x=>x[1]).join(', ')+' vencendo. Veja em Manutenção e Revisão.','w')}
+
+// ---------- Rede: Wi-Fi e dados ----------
+$('autoMap').checked=store.get('autoMap',true);$('autoMap').onchange=()=>store.set('autoMap',$('autoMap').checked);
+function tipoRede(){if(!navigator.onLine)return'sem';const c=navigator.connection;if(!c||!c.type||c.type==='unknown')return'internet';return c.type==='wifi'||c.type==='ethernet'?'wifi':c.type==='cellular'?'dados':'internet'}
+let redeAnt=tipoRede();
+function showRede(){const t=tipoRede();$('netNow').textContent=t==='wifi'?'Wi-Fi':t==='dados'?'Dados móveis':t==='sem'?'Sem internet (o carro continua funcionando)':'Internet ligada';
+  if(t!==redeAnt){if(t==='wifi'){toast('Wi-Fi conectado.');const r=store.get('rota',null);if(r&&!r.baixado&&$('autoMap').checked&&$('net').value!=='nunca')setTimeout(()=>autoBaixarMapa(),3000)}else if(t==='dados'&&redeAnt==='wifi')toast('Saiu do Wi-Fi: usando dados móveis só para o necessário.');else if(t==='sem')toast('Sem internet. Tudo do carro continua funcionando.')}
+  redeAnt=t}
+addEventListener('online',showRede);addEventListener('offline',showRede);navigator.connection?.addEventListener?.('change',showRede);showRede();
+async function autoBaixarMapa(){const _ask=window.__askAuto=true;try{$('bMapDl').dataset.auto='1';await $('bMapDl').onclick()}finally{delete $('bMapDl').dataset.auto}}
+
+// ---------- Guia do app ----------
+const GUIA=[
+ ['Para começar','Ligue a ignição, abra o app e toque no círculo de conexão no alto. Na primeira vez escolha o adaptador OBD2 na janela do Chrome. Depois disso ele conecta sozinho e reconecta quando você desliga e liga o carro.'],
+ ['Painel','Mostra velocidade, rotação, consumo (agora e média), temperatura do motor, bateria, nota de saúde e combustível no tanque com a autonomia. Toque em "Enchi o tanque" ou "Coloquei combustível" quando abastecer, para a conta do tanque ficar certa.'],
+ ['Modo viagem','Tela cheia com mapa, o carro andando pelo GPS e só 6 números importantes. Em "Trajeto" você digita o destino: ele traça o caminho e marca os postos. "Baixar mapa do trajeto" guarda o mapa para funcionar sem sinal. O aviso embaixo diz a coisa mais importante do momento.'],
+ ['Viagem','Distância, litros gastos, custo, velocidade média e máxima, nota de direção, arrancadas e freadas bruscas. Salve a viagem no fim para guardar no histórico.'],
+ ['Diagnóstico','Toque em "Fazer check-up completo" com o motor ligado e quente. Ele lê a luz da injeção, os códigos de falha (com explicação, pesquisa e vídeos), a injeção eletrônica peça por peça e dá uma nota de 0 a 100. "Apagar falhas" apaga a luz: faça com o motor desligado e a ignição ligada.'],
+ ['Sensores','Todos os sensores que o carro libera, separados por sistema, com o menor e o maior valor. Borda amarela ou vermelha quer dizer fora do normal. (Só no perfil completo.)'],
+ ['Manutenção e Revisão','Coloque o km do painel uma vez. Registre cada serviço (óleo, peças, valor, oficina). Os lembretes avisam por km ou por tempo. A ficha do carro diz o óleo certo e marcas boas. Em "Documentos e prazos" anote IPVA, licenciamento, seguro e CNH.'],
+ ['Assistente','O botão laranja redondo. Pergunte do jeito que falaria: "como está o carro?", "quanto tem no tanque?", "o que é P0171?", "qual óleo usar?". Ele responde com os dados do seu carro e funciona sem internet.'],
+ ['Avisos e voz','Os avisos aparecem no alto da tela. Cada um fala no máximo 10 vezes, com cada vez mais tempo entre uma e outra. "Entendi" cala aquele aviso. O alto-falante no topo liga e desliga a voz.'],
+ ['Internet','O carro funciona sem internet. A internet serve para o mapa, traçar trajeto, achar postos e pesquisar códigos. Em Mais → Mapa e internet você escolhe "só o necessário", "só no Wi-Fi" ou "nunca", e vê quantos MB o app usou no mês.'],
+ ['Cópia de segurança','Em Mais → Dados do app, toque em "Salvar cópia de segurança" de vez em quando. Se trocar de celular, é só restaurar.'],
+ ['Perfil simples','Em Mais → Jeito de usar dá para deixar o app mais simples (sem as ferramentas técnicas) e com a letra maior.']
+];
+$('guiaBody').innerHTML=GUIA.map(([t,x])=>`<details class="card"><summary>${esc(t)}</summary><p style="font-size:16px;margin:10px 0 0">${esc(x)}</p></details>`).join('');
+const abreGuia=()=>$('guia').classList.add('on');$('bAjuda').onclick=abreGuia;$('bGuia2').onclick=abreGuia;
+$('guiaClose').onclick=()=>$('guia').classList.remove('on');$('guia').onclick=e=>{if(e.target.id==='guia')$('guiaClose').onclick()};
+
+// ---------- Primeiros passos ----------
+let onbI=0,onbFicha=null;
+async function lerCarro(){
+  if(!carOn){$('onbLer').textContent='O carro ainda não respondeu. Ligue a ignição e espere a bolinha ficar verde.';return}
+  $('onbLerBtn').disabled=true;$('onbLer').textContent='Lendo o carro…';
+  const asc=b=>b?String.fromCharCode(...b.filter(x=>x>=32&&x<127)).trim():'';
+  const vin=asc((bytesAfter(await send('0902',5000),'4902')||[]).slice(1));
+  const cal=asc((bytesAfter(await send('0904',5000),'4904')||[]).slice(1));
+  let comb=null;if(sup.has('51')){const v=await readPid('51');comb={1:'gasolina',8:'etanol',9:'flex'}[v]||null}
+  const st=await readStatus();
+  onbFicha={vin:vin.length>=17?vin.slice(-17):vin,cal,proto,sens:sup.size,comb,mon:st?st.rows.filter(r=>r[1]).length:0,quando:new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})};
+  store.set('ficha',onbFicha);
+  if(comb==='etanol'){$('fuel').value='e';store.set('fuel','e')}
+  const vi=vinInfo(onbFicha.vin);
+  $('onbLer').innerHTML=`<div class="g"><b>O que o carro contou:</b><div class="tip" style="color:var(--ink)">Chassi: ${esc(onbFicha.vin||'o módulo não informa')}${vi?`<br>Fabricante: ${esc(vi.fab)}${vi.ano?`<br>Ano-modelo: ${vi.ano}`:''}`:''}<br>Sensores disponíveis: ${onbFicha.sens}<br>Monitores: ${onbFicha.mon}<br>Comunicação: protocolo ${esc(proto||'--')}${comb?`<br>Combustível: ${comb}`:''}</div></div><p class="note">O app já se ajustou: mostra só os sensores que esse carro tem.</p>`;
+  if(vi&&vi.vw&&vi.ano>=2008&&vi.ano<=2014){store.set('veic','gol-g4-10');document.querySelectorAll('[name=veic]').forEach(r=>r.checked=r.value==='gol-g4-10')}
+  $('onbLerBtn').disabled=false;
+}
+const STEPS=[
+ ()=>`<h2>Bem-vindo ao seu computador de bordo</h2>
+  <p>Este app conversa com o carro pelo adaptador OBD2 e mostra, em português simples:</p>
+  <ul><li>Velocidade, consumo, temperatura e tanque</li><li>Luz da injeção e códigos de falha, explicados</li><li>Modo viagem com mapa e GPS</li><li>Lembretes de manutenção e anotações de tudo que foi feito</li><li>Um assistente para tirar dúvidas</li></ul>
+  <p><b>Como prefere usar?</b></p>
+  <label class="opt ${store.get('perfil','completo')==='simples'?'on':''}"><input type="radio" name="perf" value="simples" ${store.get('perfil','completo')==='simples'?'checked':''}><div><b>Simples</b><span class="tip">Só o principal, letra grande, explicações fáceis.</span></div></label>
+  <label class="opt ${store.get('perfil','completo')==='completo'?'on':''}"><input type="radio" name="perf" value="completo" ${store.get('perfil','completo')==='completo'?'checked':''}><div><b>Completo</b><span class="tip">Todas as ferramentas: sensores, gráficos, testes.</span></div></label>`,
+ ()=>`<h2>Internet</h2>
+  <p>O carro funciona <b>sem internet</b>. A internet só é usada para o mapa, traçar trajeto, achar postos e pesquisar códigos, sempre pouco.</p>
+  <label for="onbNet">Uso de internet</label><select id="onbNet"><option value="normal">Só o necessário, no Wi-Fi ou nos dados (recomendado)</option><option value="wifi">Só no Wi-Fi</option><option value="nunca">Nunca usar internet</option></select>
+  <p class="note">Dica: no celular, deixe ligado "Ativar Wi-Fi automaticamente". Assim o Android volta sozinho para o Wi-Fi de casa e usa os dados na rua.</p>`,
+ ()=>`<h2>Conectar ao carro</h2>
+  <ol class="passo"><li>Encaixe o adaptador OBD2 na tomada de diagnóstico, embaixo do painel, perto dos pedais.</li><li>Ligue a ignição (não precisa ligar o motor).</li><li>No Bluetooth do celular, pareie o adaptador (aparece como "OBDII" ou parecido). A senha costuma ser 1234 ou 0000.</li><li>Toque no botão abaixo e escolha o adaptador na janela do Chrome. Essa janela só aparece desta vez.</li></ol>
+  <button class="pri" id="onbCon" style="width:100%;min-height:52px">Conectar ao adaptador</button>
+  <p class="note" id="onbSt" style="margin-top:10px"></p>`,
+ ()=>`<h2>Conhecer o seu carro</h2>
+  <p>Agora o app lê o carro: chassi, sensores que ele tem e como ele conversa. Assim tudo se ajusta ao seu modelo.</p>
+  <button class="pri" id="onbLerBtn" style="width:100%;min-height:52px">Ler o carro</button>
+  <div id="onbLer" class="note" style="margin-top:10px">${onbFicha?'Já lido.':''}</div>
+  <p><b>Qual é o carro?</b></p>
+  ${Object.entries(VEIC).map(([k,v])=>`<label class="opt"><input type="radio" name="veic" value="${k}" ${store.get('veic','gol-g4-10')===k?'checked':''}><div><b>${esc(v.nome)}</b><span class="tip">${esc(v.anos)} · ${esc(v.motor)}</span></div></label>`).join('')}
+  <label class="opt"><input type="radio" name="veic" value="outro" ${store.get('veic','gol-g4-10')==='outro'?'checked':''}><div><b>Outro carro</b><span class="tip">Você coloca os dados do manual.</span></div></label>
+  <div id="onbOutro" style="display:${store.get('veic','gol-g4-10')==='outro'?'block':'none'}"><label>Nome do carro (ex.: Fiat Uno 1.0 2015)</label><input id="oNome" value="${esc(store.get('veicOutro',{}).nome||'')}"><div class="grid"><div><label>Motor (litros, ex.: 1.0)</label><input id="oDisp" type="number" step="0.1" value="${esc(store.get('veicOutro',{}).disp||'')}"></div><div><label>Tanque (litros)</label><input id="oTanque" type="number" value="${esc(store.get('veicOutro',{}).tanque||'')}"></div></div></div>
+  <label>Apelido do carro (opcional)</label><input id="oApelido" placeholder="Ex.: Meia Lua" value="${esc(store.get('apelido',''))}">`,
+ ()=>`<h2>Quilometragem e última troca de óleo</h2>
+  <p>Com isso o app já começa avisando as manutenções na hora certa. Pode pular e fazer depois.</p>
+  <label>Km que o painel marca agora</label><input id="oKm" type="number" inputmode="numeric" placeholder="Ex.: 148500">
+  <label>Última troca de óleo: data</label><input id="oOilD" type="date">
+  <label>Última troca de óleo: km do painel</label><input id="oOilK" type="number" inputmode="numeric">`,
+ ()=>`<h2>Tudo pronto!</h2>
+  <p>Resumo do que você tem agora:</p>
+  <ul><li><b>Painel</b>: os números do carro em tempo real.</li><li><b>Modo viagem</b>: botão laranja no Painel, com mapa e GPS.</li><li><b>Diagnóstico</b>: check-up, luz da injeção e códigos explicados.</li><li><b>Manutenção e Revisão</b>: lembretes, ficha do carro com o óleo certo e marcas boas, documentos.</li><li><b>Assistente</b>: o botão redondo, para perguntar qualquer coisa.</li><li><b>Guia</b>: o "?" lá em cima explica cada parte.</li></ul>
+  <p class="note">Antes de sair: o alto-falante no topo liga e desliga a voz dos avisos.</p>`
+];
+function onbSave(i){
+  if(i===0){const v=document.querySelector('[name=perf]:checked')?.value;if(v){store.set('perfil',v);if(v==='simples'&&store.get('letra','1')==='1')store.set('letra','1.12');aplicaPerfil();aplicaLetra()}}
+  if(i===1){$('net').value=$('onbNet').value;store.set('net',$('onbNet').value)}
+  if(i===3){const v=document.querySelector('[name=veic]:checked')?.value||'gol-g4-10';store.set('veic',v);if(v==='outro')store.set('veicOutro',Object.assign(store.get('veicOutro',{}),{nome:$('oNome').value.trim(),disp:$('oDisp').value,tanque:$('oTanque').value}));store.set('apelido',$('oApelido').value.trim());aplicaVeic();showFicha()}
+  if(i===4){const km=parseFloat($('oKm').value);if(km>0){odoBase=km-tot.km;store.set('odoBase',odoBase)}const d=$('oOilD').value,k=parseFloat($('oOilK').value);if(d||k>0){mt.oleo={km:k>0?k:odoNow(),data:d||today()};store.set('mt',mt);sv.push({tipo:'oleo',nome:'Troca de óleo e filtro de óleo',data:d||today(),km:k>0?k:odoNow(),desc:'Anotado nos primeiros passos',val:0,of:''});store.set('sv',sv)}showMaint()}
+}
+function onbRender(){
+  $('onbDots').innerHTML=STEPS.map((_,i)=>`<i class="${i<=onbI?'on':''}"></i>`).join('');$('onbBody').innerHTML=STEPS[onbI]();$('onbBody').scrollTop=0;
+  $('onbBack').textContent=onbI===0?'Pular':'Voltar';$('onbNext').textContent=onbI===STEPS.length-1?'Começar a usar':'Próximo';
+  document.querySelectorAll('#onbBody .opt input').forEach(r=>r.onchange=()=>{document.querySelectorAll(`#onbBody [name=${r.name}]`).forEach(x=>x.closest('.opt').classList.toggle('on',x.checked));if(r.name==='veic')$('onbOutro').style.display=r.value==='outro'?'block':'none'});
+  document.querySelectorAll('#onbBody .opt input:checked').forEach(x=>x.closest('.opt').classList.add('on'));
+  if($('onbNet'))$('onbNet').value=$('net').value;
+  if($('onbCon')){$('onbCon').onclick=()=>pairNew();const tk=setInterval(()=>{if(!$('onbSt')){clearInterval(tk);return}$('onbSt').textContent='Situação: '+$('st').textContent+(carOn?' ✔':'')},700)}
+  if($('onbLerBtn'))$('onbLerBtn').onclick=lerCarro;
+}
+$('onbNext').onclick=()=>{onbSave(onbI);if(onbI<STEPS.length-1){onbI++;onbRender()}else{store.set('onbFeito',true);$('onb').classList.remove('on');showFicha();showMaint()}};
+$('onbBack').onclick=()=>{if(onbI===0){store.set('onbFeito',true);$('onb').classList.remove('on');return}onbI--;onbRender()};
+function abreOnb(){onbI=0;$('guia').classList.remove('on');$('onb').classList.add('on');onbRender()}
+$('bOnbAgain').onclick=abreOnb;
+aplicaVeic();showFicha();showDocs();
+if(!store.get('onbFeito',false))abreOnb();
+setTimeout(docsAlert,6000);
 
 showTrip();showHist();
 if(!('serial' in navigator)&&!('bluetooth' in navigator))setSt('abra no Chrome do Android',false);
