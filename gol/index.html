@@ -20,10 +20,12 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px;margin:14px 0}.chk input{width:22px;min-height:22px;accent-color:var(--acc)}
 h2{font-size:17px;margin:22px 0 10px}h3{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:600}
 .note,.tip{font-size:14px;color:var(--mute)}
+a.lk{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--acc);text-decoration:none;font-size:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.row>button{flex:1 1 auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="dtc.js"></script>
+<script src="comp.js"></script>
 </head>
 <body>
 
@@ -96,6 +98,7 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
 </style>
 <section class="tab on" id="t-painel">
   <div class="state" id="carState"></div>
+  <button class="pri" id="bTv" style="width:100%;min-height:56px;font-size:17px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:10px"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Modo viagem</button>
   <div class="card">
     <div class="gauge">
       <svg viewBox="0 0 300 200" aria-hidden="true">
@@ -105,7 +108,7 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
         <path id="gRpmArc" d="M58 160 A92 92 0 1 1 242 160" fill="none" stroke="#4db8ff" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 200" stroke-opacity="0"/>
         <text x="40" y="195" fill="#8d96a3" font-size="12" text-anchor="middle">0</text><text x="260" y="195" fill="#8d96a3" font-size="12" text-anchor="middle">180</text>
       </svg>
-      <div class="ctr"><div class="sp" id="vel">0</div><div class="un">km/h</div><div class="gr" id="gear">--</div></div>
+      <div class="ctr"><div class="sp" id="vel">0</div><div class="un">km/h</div><span id="gear" hidden></span></div>
     </div>
     <div class="rpmrow"><span>Rotação</span><span><b id="rpm">0</b> RPM</span></div>
     <div class="bar"><i id="rpmBar" style="background:var(--blue)"></i></div>
@@ -132,11 +135,7 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
     <div class="row"><button id="bFill">Enchi o tanque</button><button id="bAdd">Coloquei combustível</button></div>
   </div>
 
-  <div class="card"><h3>Direção</h3>
-    <div class="grid"><div class="g"><div class="l">Nota de direção</div><div class="n" id="ecoN">--<small> /100</small></div></div>
-      <button id="bHud" style="min-height:100%">Modo HUD<br><span class="tip">para o para-brisa</span></button></div>
-    <div class="eco" id="ecoTip"></div>
-  </div>
+  <div class="eco" id="ecoTip"></div>
 </section>
 
 <!-- VIAGEM -->
@@ -151,6 +150,7 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
     <div class="g"><div class="l">Velocidade média</div><div class="n" id="tVm">--<small> km/h</small></div></div>
   </div></div>
   <div class="card"><h3>Como foi a direção</h3>
+  <div class="g" style="margin-bottom:10px"><div class="l">Nota de direção</div><div class="n" id="ecoN">--<small> /100</small></div></div>
   <div class="grid">
     <div class="g"><div class="l">Tempo rodando</div><div class="n" id="tTime">0<small> min</small></div></div>
     <div class="g"><div class="l">Parado ligado</div><div class="n" id="tIdle">0<small> min</small></div></div>
@@ -189,6 +189,9 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
     <div class="row"><button class="pri" id="bCheck">Fazer check-up completo</button><button class="danger" id="bClr">Apagar falhas</button></div>
     <div class="list" id="report"></div>
   </div>
+  <div class="card"><h3>Injeção eletrônica</h3>
+    <p class="note">Cada peça do sistema, o que ela faz e como está agora. Toque numa peça para entender.</p>
+    <div class="list" id="inj"></div></div>
   <div class="card"><h3>Códigos de falha</h3><div class="list" id="dtc"><p class="note">Aparecem aqui depois do check-up.</p></div></div>
   <div class="card"><h3>Cilindros</h3>
     <div class="cyl" id="cyl"><div><b>—</b><span>Cil. 1</span></div><div><b>—</b><span>Cil. 2</span></div><div><b>—</b><span>Cil. 3</span></div><div><b>—</b><span>Cil. 4</span></div></div>
@@ -239,6 +242,17 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
   <details class="card"><summary>Gravação de dados<span>planilha para o Excel</span></summary>
     <div class="row"><button class="pri" id="bRec">Começar a gravar</button><button id="bCsv">Baixar planilha</button><button id="bRecClr">Apagar</button></div>
     <p class="note" id="recInfo">Grava um ponto por segundo: velocidade, rotação, temperatura, sensores e consumo.</p>
+  </details>
+  <details class="card"><summary>Mapa e internet<span>uso de dados, mapas guardados</span></summary>
+    <label for="net">Uso de internet pelo app</label>
+    <select id="net"><option value="normal">Só o necessário, no Wi-Fi ou nos dados (recomendado)</option><option value="wifi">Só no Wi-Fi</option><option value="nunca">Nunca usar internet</option></select>
+    <p class="note">Sem internet, tudo do carro continua funcionando. A internet só serve para o mapa, para traçar o trajeto, achar postos e pesquisar códigos. Mapa já visto ou baixado fica guardado e não gasta de novo.</p>
+    <div class="g"><div class="l">Internet usada pelo app neste mês</div><div class="n" id="netMB">0<small> MB</small></div><div class="mm" id="mapInfo"></div></div>
+    <div class="row"><button class="danger" id="bMapClr">Apagar mapas guardados</button></div>
+  </details>
+  <details class="card"><summary>HUD para o para-brisa<span>números grandes à noite</span></summary>
+    <p class="note">Coloque o celular deitado no painel, embaixo do vidro. Use a opção "HUD espelhado" nos ajustes para ler pelo reflexo.</p>
+    <div class="row"><button class="pri" id="bHud">Abrir HUD</button></div>
   </details>
   <details class="card"><summary>Ajustes do carro<span>combustível, preço, avisos</span></summary>
     <label for="fuel">Combustível no tanque</label>
@@ -360,6 +374,49 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
 <style>#hud.on{display:flex!important}#hud.mir{transform:scaleX(-1)}
 .dlg{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.dlg.on{display:flex}
 .dlg>div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:420px}</style>
+<!-- MODO VIAGEM -->
+<style>
+#tv{position:fixed;inset:0;z-index:9;background:#0d0f12;display:none}#tv.on{display:block}
+#map{position:absolute;inset:0;background:#1a1e24}
+#tvMsg{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);color:var(--mute);text-align:center;max-width:80%;font-size:15px}
+.tvtop{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:8px;z-index:2}
+.tvtop button{background:#0d0f12e6;backdrop-filter:blur(6px);min-height:44px;font-size:14px}
+.tvtop .sp{flex:1}
+.tvp{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tvp .g{background:#0d0f12e6;backdrop-filter:blur(6px);text-align:center;padding:8px 6px}
+.tvp .g .n{font-size:26px}.tvp .g .l{font-size:12px}
+.tvp .g.big .n{font-size:40px;color:var(--acc)}
+#tvAviso{grid-column:1/-1;text-align:left;font-size:15px;padding:10px 12px;border-radius:14px;background:#0d0f12e6;border:1px solid var(--line)}
+#tvAviso.w{border-color:var(--warn);color:#ffe9b0}#tvAviso.b{border-color:var(--bad);color:#ffd9d9}
+@media(orientation:landscape){.tvp{left:auto;top:64px;width:300px;grid-template-columns:repeat(2,minmax(0,1fr));align-content:end}}
+.carro{width:34px;height:34px}.carro svg{width:100%;height:100%;filter:drop-shadow(0 2px 4px #000a)}
+.posto{width:26px;height:26px;border-radius:50%;background:#1c2128;border:2px solid var(--blue);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--blue)}
+.pin{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--acc);border:2px solid #fff}
+</style>
+<div id="tv">
+  <div id="map"></div><div id="tvMsg"></div>
+  <div class="tvtop">
+    <button id="tvSair">Sair</button><span class="sp"></span>
+    <button id="tvRota">Trajeto</button><button id="tvCentro" aria-label="Centralizar no carro">Centralizar</button><button id="tvGmaps">G. Maps</button>
+  </div>
+  <div class="tvp">
+    <div class="g big"><div class="n" id="tvVel">0</div><div class="l">km/h</div></div>
+    <div class="g"><div class="n" id="tvKml">--</div><div class="l">km/l agora · <span id="tvMed">--</span> média</div></div>
+    <div class="g" id="tvTg"><div class="n" id="tvTemp">--</div><div class="l">°C motor</div></div>
+    <div class="g"><div class="n" id="tvAuto">--</div><div class="l">km de autonomia</div></div>
+    <div class="g"><div class="n" id="tvDest">--</div><div class="l" id="tvDestL">até o destino</div></div>
+    <div class="g"><div class="n" id="tvPosto">--</div><div class="l">km até o posto</div></div>
+    <div id="tvAviso">Tudo certo com o carro.</div>
+  </div>
+</div>
+<div class="sheet" id="rota"><div>
+  <div class="top"><b>Trajeto da viagem</b><button class="ib" id="rotaClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <label for="rDest">Para onde vamos?</label><input id="rDest" placeholder="Ex.: Itapetinga, BA">
+  <div class="row"><button class="pri" id="bRota">Traçar trajeto</button><button id="bRotaClr">Apagar trajeto</button></div>
+  <p class="note" id="rotaInfo">O trajeto sai da sua posição no GPS. Precisa de internet só para traçar.</p>
+  <div class="row"><button id="bMapDl">Baixar mapa do trajeto</button></div>
+  <p class="note" id="mapDlInfo">Baixa só a faixa da estrada, para o mapa funcionar sem sinal. Melhor fazer no Wi-Fi.</p>
+</div></div>
 <div class="dlg" id="dlg"><div><p id="dlgTxt"></p><input id="dlgIn" type="number" inputmode="decimal" step="0.01" style="display:none;margin-bottom:8px"><div class="row"><button class="pri" id="dlgOk">Sim</button><button id="dlgNo">Cancelar</button></div></div></div>
 
 <script>
@@ -788,7 +845,7 @@ $('bCheck').onclick=async()=>{
     const codes=[];
     for(const[m,k,tp]of[['03','43','Gravada'],['07','47','Pendente'],['0A','4A','Permanente']]){const r=await send(m,6000);log(m+' → '+r.replace(/\s+/g,' '));for(const c of parseDtcs(r,k))codes.push([c,tp])}
     lastDtcs=codes;
-    $('dtc').innerHTML=codes.length?codes.map(([c,tp])=>{const i=dtcInfo(c);return`<div class="it"><span class="dot ${tp==='Pendente'?'w':'b'}"></span><div><b>${esc(c)}</b> <span class="tip">(${tp})</span><br>${esc(i.d)}${i.h?`<div class="tip">${esc(i.h)}</div>`:''}</div></div>`}).join(''):'<p class="note">Nenhum código de falha. Tudo limpo.</p>';
+    showDtcs(codes);
     add(codes.length?'b':'ok',codes.length?codes.length+' código(s) de falha encontrado(s)':'Nenhum código de falha','');
     if(codes.length)await readFreeze();else $('ff').innerHTML='<p class="note">Nenhum momento de falha gravado.</p>';
     const mis=await readMisfire(false);if(mis.any){const bad=mis.out.map((v,i)=>v>0?'cil. '+(i+1)+': '+v:'').filter(Boolean);add(bad.length?'w':'ok',bad.length?'Falha de queima contada — '+bad.join(', '):'Nenhuma falha de queima nos 4 cilindros','')}
@@ -1014,7 +1071,7 @@ const GLOSS=[
 function responder(raw){
   const q=norm(raw);const r=[];
   const code=raw.toUpperCase().match(/\b([PCBU][0-9][0-9A-F]{3})\b/);
-  if(code){const i=dtcInfo(code[1]);return`${code[1]}: ${i.d}.${i.h?'\n'+i.h:''}`}
+  if(code){const i=dtcInfo(code[1]),cp=compOf(code[1]);return`${code[1]}: ${i.d}.${i.h?'\n'+i.h:''}${cp?`\n\nA peça: ${cp.n}. ${cp.o}\nSintomas comuns: ${cp.s}\nO que fazer: ${cp.f}`:''}\n\nNo Diagnóstico tem os botões para pesquisar e ver vídeos desse código.`}
   if(has(q,'oi','ola','bom dia','boa tarde','boa noite','e ai')&&q.length<20)return'Oi, Sr. Saulo! Sou o assistente do Gol. Posso falar do consumo, tanque, temperatura, bateria, falhas, sensores e manutenção. Pergunte, ou toque numa das sugestões.';
   if(has(q,'como esta','como ta','tudo bem com','resumo','situacao','saude','estado do carro','check')){
     if(!carOn)r.push(running?'O adaptador está ligado, mas o carro ainda não respondeu. Ligue a ignição.':'Não estou conectado ao carro agora. O que sei vem da última vez.');
@@ -1074,7 +1131,9 @@ function responder(raw){
     const best={};for(const x of runs)for(const[k,v]of Object.entries(x.r))if(best[k]==null||v<best[k])best[k]=v;const cv=Math.max(0,...runs.map(x=>x.cv||0));
     return'Recordes: '+Object.entries(best).map(([k,v])=>`${k} em ${fmt(v,1)} s`).join(', ')+(cv?`. Potência estimada máxima: ${cv} cv.`:'.');
   }
-  if(has(q,'velocidade','rotacao','rpm','marcha'))return`Agora: ${V('0D')??'--'} km/h, ${V('0C')??'--'} RPM, marcha ${$('gear').textContent}.`;
+  if(has(q,'velocidade','rotacao','rpm'))return`Agora: ${V('0D')??(gpsSpd!=null?fmt(gpsSpd):'--')} km/h, ${V('0C')??'--'} RPM.`;
+  if(has(q,'injecao eletronica','modulo','ecu','central'))return COMP[0].o+'\nNo Diagnóstico, o cartão "Injeção eletrônica" mostra cada peça do sistema e como está agora.';
+  for(const c of COMP)if(has(q,...norm(c.n).split(/[^a-z]+/).filter(w=>w.length>5)))return`${c.n}: ${c.o}\nSintomas de defeito: ${c.s}\nO que fazer: ${c.f}`;
   for(const[w,txt,pid]of GLOSS)if(has(q,...w))return txt+(pid&&val[pid]!=null?`\nAgora: ${fmt(val[pid],PIDS[pid].u==='V'?2:1)} ${PIDS[pid].u}.`:'');
   if(has(q,'conectar','bluetooth','nao conecta','reconect'))return'Toque no círculo de conexão lá em cima. Na primeira vez escolha o adaptador na janela do Chrome; depois ele conecta sozinho, e reconecta quando você desliga e liga o carro.';
   if(has(q,'voz','calar','silencio','barulho','falando'))return'O botão do alto-falante, no topo, liga e desliga a voz. Cada aviso fala no máximo 10 vezes, com cada vez mais espaço entre elas, e para de vez quando você toca em "Entendi".';
@@ -1092,6 +1151,174 @@ $('ajSend').onclick=()=>ajAsk($('ajIn').value);$('ajIn').onkeydown=e=>{if(e.key=
 {const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR)$('ajMic').style.display='none';
  else $('ajMic').onclick=()=>{try{const r=new SR();r.lang='pt-BR';r.interimResults=false;$('ajMic').style.color='var(--acc)';r.onresult=e=>ajAsk(e.results[0][0].transcript);r.onerror=()=>toast('Não entendi. Sem internet, o microfone do celular pode não funcionar: digite a pergunta.');r.onend=()=>$('ajMic').style.color='';r.start()}catch(e){toast('Microfone indisponível. Digite a pergunta.')}};}
+
+// ---------- Códigos explicados ----------
+function showDtcs(codes){
+  $('dtc').innerHTML=codes.length?codes.map(([c,tp])=>{const i=dtcInfo(c),cp=compOf(c),q=encodeURIComponent(c+' Gol G4 1.0');
+    return`<div class="it"><span class="dot ${tp==='Pendente'?'w':'b'}"></span><div style="flex:1"><b>${esc(c)}</b> <span class="tip">(${tp})</span><br>${esc(i.d)}${i.h?`<div class="tip">${esc(i.h)}</div>`:''}
+    ${cp?`<details style="margin-top:6px"><summary class="tip" style="cursor:pointer;color:var(--acc)">O que é essa peça</summary><div class="tip" style="margin-top:6px"><b style="color:var(--ink)">${esc(cp.n)}</b><br>${esc(cp.o)}<br><b>Sintomas:</b> ${esc(cp.s)}<br><b>O que fazer:</b> ${esc(cp.f)}</div></details>`:''}
+    <div class="row" style="margin:8px 0 0"><a class="lk" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Pesquisar o código</a><a class="lk" href="https://www.youtube.com/results?search_query=${encodeURIComponent(c+' gol como resolver')}" target="_blank" rel="noopener">Ver vídeos</a></div></div></div>`}).join(''):'<p class="note">Nenhum código de falha. Tudo limpo.</p>';
+}
+// ---------- Injeção eletrônica ao vivo ----------
+const INJ={map:v=>v==null?'':`${fmt(v)} kPa`,ect:v=>v==null?'':`${fmt(v)} °C`,iat:v=>v==null?'':`${fmt(v)} °C`,tps:v=>v==null?'':`${fmt(v,1)}%`,sonda:v=>v==null?'':`${fmt(v,2)} V`};
+function injState(c){
+  const codes=lastDtcs.filter(([x])=>compOf(x)===c);if(codes.length)return['b','Código '+codes.map(x=>x[0]).join(', ')];
+  const v=val[c.pid],rpm=val['0C']||0,t=val['05'];
+  if(!carOn)return['','sem leitura agora'];
+  switch(c.id){
+    case'map':return v==null?['','não informado']:rpm>500&&rpm<1100&&(val['11']??0)<3?[v<=45?'ok':'w',fmt(v)+' kPa na lenta']:['ok',fmt(v)+' kPa'];
+    case'ect':return v==null?['','não informado']:[v>num('tMax')?'b':v>102?'w':'ok',fmt(v)+' °C'];
+    case'iat':return v==null?['','não informado']:[v>70?'w':'ok',fmt(v)+' °C'];
+    case'tps':return v==null?['','não informado']:[rpm>500&&rpm<1100&&v>6?'w':'ok',fmt(v,1)+'%'];
+    case'sonda':{const m=mm['14'];return v==null?['','não informado']:t>70&&m?[m.hi-m.lo>0.5?'ok':'w',`${fmt(m.lo,2)} a ${fmt(m.hi,2)} V`]:['ok',fmt(v,2)+' V (esquentando)']}
+    case'mistura':{const s=(val['06']||0)+(val['07']||0);return val['07']==null?['','não informado']:[Math.abs(s)>20?'b':Math.abs(s)>10?'w':'ok',(s>0?'+':'')+fmt(s,0)+'% de correção']}
+    case'bicos':case'ignicao':{const m=store.get('mis',[0,0,0,0]),mx=Math.max(...m);return[mx>50?'b':mx>0?'w':'ok',mx>0?'falha contada no cil. '+(m.indexOf(mx)+1):'sem falha de queima']}
+    case'bomba':{const s=(val['06']||0)+(val['07']||0);return[s>15&&(val['04']||0)>50?'w':'ok',val['0A']!=null?fmt(val['0A'])+' kPa':s>15?'mistura pobre, pode ser pressão baixa':'normal']}
+    case'rotacao':return v==null?['','não informado']:['ok',fmt(v)+' RPM'];
+    case'modulo':case'eletrica':{const b=val.bat??val['42'];return b==null?['ok','comunicando']:[b<12||b>15?'b':'ok','comunicando · '+fmt(b,1)+' V']}
+    case'arref':return t==null?['','não informado']:[t>102?'w':'ok',t>95?'ventoinha deve estar ligando':'normal'];
+    case'veloc':return v==null?['','não informado']:['ok',fmt(v)+' km/h'];
+    default:return['ok','sem falha registrada'];
+  }
+}
+function renderInj(){if(!$('t-diag').classList.contains('on')&&$('inj').children.length)return;
+  $('inj').innerHTML=COMP.map(c=>{const[st,tx]=injState(c);return`<div class="it"><span class="dot ${st}"></span><details style="flex:1"><summary style="cursor:pointer;list-style:none"><b>${esc(c.n)}</b><div class="tip">${esc(tx)}</div></summary><div class="tip" style="margin-top:6px">${esc(c.o)}<br><b>Sintomas de defeito:</b> ${esc(c.s)}<br><b>O que fazer:</b> ${esc(c.f)}</div></details></div>`}).join('')}
+renderInj();setInterval(()=>{if(!document.querySelector('#inj details[open]'))renderInj()},4000);
+
+// ---------- Internet: só o necessário ----------
+$('net').value=store.get('net','normal');$('net').onchange=()=>store.set('net',$('net').value);
+function netOK(pesado){const m=$('net').value;if(m==='nunca'||!navigator.onLine)return false;const c=navigator.connection;const wifi=!c||!c.type||c.type==='wifi'||c.type==='ethernet';if(m==='wifi')return wifi;if(pesado&&c&&c.saveData)return false;return true}
+function mesKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)}
+function addNet(bytes){const n=store.get('netUse',{});if(n.m!==mesKey()){n.m=mesKey();n.b=0}n.b+=bytes;store.set('netUse',n);showNet()}
+function showNet(){const n=store.get('netUse',{});$('netMB').innerHTML=fmt((n.m===mesKey()?n.b:0)/1048576,1)+'<small> MB</small>'}
+showNet();
+let seenRes=0;setInterval(()=>{try{const es=performance.getEntriesByType('resource');let b=0;for(let i=seenRes;i<es.length;i++)if(!es[i].name.startsWith(location.origin))b+=es[i].transferSize||0;seenRes=es.length;if(b)addNet(b)}catch(e){}},15000);
+async function netFetch(url,opt){if(!netOK())throw new Error('sem internet liberada');const r=await fetch(url,opt);return r}
+async function mapCacheInfo(){try{const c=await caches.open('gol-mapa-v1');const k=await c.keys();$('mapInfo').textContent=`${k.length} pedaços de mapa guardados no celular.`}catch(e){}}
+mapCacheInfo();
+$('bMapClr').onclick=async()=>{if(!await ask('Apagar os mapas guardados? Vai precisar de internet para ver o mapa de novo.'))return;try{await caches.delete('gol-mapa-v1')}catch(e){}mapCacheInfo();toast('Mapas apagados.')};
+
+// ---------- GPS ----------
+let gpsWatch=null,gps=null,gpsSpd=null;
+function startGps(){if(gpsWatch!=null||!navigator.geolocation)return;
+  gpsWatch=navigator.geolocation.watchPosition(p=>{gps={lat:p.coords.latitude,lon:p.coords.longitude,head:p.coords.heading,acc:p.coords.accuracy};gpsSpd=p.coords.speed!=null?p.coords.speed*3.6:null;onGps()},
+    e=>{$('tvMsg').textContent=e.code===1?'O GPS não foi liberado. Permita a localização para o app nas configurações do Chrome.':'Procurando o sinal do GPS…'},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
+function stopGps(){if(gpsWatch!=null){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null}}
+
+// ---------- Mapa (MapLibre + OpenFreeMap, guardado no celular) ----------
+const ML='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl',STYLE='https://tiles.openfreemap.org/styles/liberty';
+let map=null,carMk=null,follow=true,postoMks=[],destMk=null;
+function loadLib(){return new Promise((res,rej)=>{if(window.maplibregl)return res();const l=document.createElement('link');l.rel='stylesheet';l.href=ML+'.css';document.head.appendChild(l);const s=document.createElement('script');s.src=ML+'.js';s.onload=res;s.onerror=()=>rej(new Error('mapa indisponível'));document.head.appendChild(s)})}
+async function initMap(){
+  if(map)return;
+  if($('net').value==='nunca'){$('tvMsg').textContent='O mapa está desligado porque o uso de internet está em "Nunca". Os números do carro continuam funcionando.';return}
+  $('tvMsg').textContent='Abrindo o mapa…';
+  try{await loadLib()}catch(e){$('tvMsg').textContent='Sem mapa agora: precisa de internet uma vez para baixar. Os números do carro funcionam normal.';return}
+  const r=store.get('rota',null),c=gps?[gps.lon,gps.lat]:r?r.coords[0]:[-39.58,-16.37];
+  map=new maplibregl.Map({container:'map',style:STYLE,center:c,zoom:gps?15:r?9:11,attributionControl:{compact:true},pitchWithRotate:false});
+  map.on('dragstart',()=>{follow=false;$('tvCentro').classList.add('pri')});
+  map.on('load',()=>{$('tvMsg').textContent='';drawRota();});
+  map.on('error',()=>{});
+  const el=document.createElement('div');el.className='carro';el.innerHTML='<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ff7a1a" stroke="#fff" stroke-width="3"/><path d="M20 9l8 18-8-5-8 5z" fill="#fff"/></svg>';
+  carMk=new maplibregl.Marker({element:el,rotationAlignment:'map'}).setLngLat(c);if(gps)carMk.addTo(map);
+}
+function drawRota(){
+  if(!map||!map.isStyleLoaded())return;const r=store.get('rota',null);
+  const data={type:'Feature',geometry:{type:'LineString',coordinates:r?r.coords:[]}};
+  if(map.getSource('rota'))map.getSource('rota').setData(data);
+  else{map.addSource('rota',{type:'geojson',data});map.addLayer({id:'rota-borda',type:'line',source:'rota',paint:{'line-color':'#7a3a0c','line-width':9},layout:{'line-cap':'round','line-join':'round'}});map.addLayer({id:'rota',type:'line',source:'rota',paint:{'line-color':'#ff7a1a','line-width':5},layout:{'line-cap':'round','line-join':'round'}})}
+  postoMks.forEach(m=>m.remove());postoMks=[];destMk?.remove();destMk=null;
+  if(!r)return;
+  const pe=document.createElement('div');pe.className='pin';destMk=new maplibregl.Marker({element:pe}).setLngLat(r.coords[r.coords.length-1]).addTo(map);
+  for(const p of r.postos||[]){const e=document.createElement('div');e.className='posto';e.textContent='P';e.title=p.n||'Posto';postoMks.push(new maplibregl.Marker({element:e}).setLngLat([p.lon,p.lat]).setPopup(new maplibregl.Popup({offset:14}).setText((p.n||'Posto de combustível')+(p.b?' · '+p.b:''))).addTo(map))}
+  if(!gps){const b=r.coords.reduce((b,c)=>[[Math.min(b[0][0],c[0]),Math.min(b[0][1],c[1])],[Math.max(b[1][0],c[0]),Math.max(b[1][1],c[1])]],[[180,90],[-180,-90]]);map.fitBounds(b,{padding:60,duration:0})}
+}
+const toRad=x=>x*Math.PI/180;
+function dist(a,b){const R=6371,dLat=toRad(b[1]-a[1]),dLon=toRad(b[0]-a[0]),h=Math.sin(dLat/2)**2+Math.cos(toRad(a[1]))*Math.cos(toRad(b[1]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function restante(){const r=store.get('rota',null);if(!r||!gps)return null;const me=[gps.lon,gps.lat];let bi=0,bd=1e9;for(let i=0;i<r.coords.length;i+=2){const d=dist(me,r.coords[i]);if(d<bd){bd=d;bi=i}}
+  let km=bd;for(let i=bi;i<r.coords.length-1;i++)km+=dist(r.coords[i],r.coords[i+1]);
+  let posto=null;for(const p of r.postos||[]){let pi=0,pd=1e9;for(let i=0;i<r.coords.length;i+=3){const d=dist([p.lon,p.lat],r.coords[i]);if(d<pd){pd=d;pi=i}}if(pi>=bi){const k=dist(me,[p.lon,p.lat]);if(posto==null||k<posto)posto=k}}
+  return{km,posto,fora:bd>1.5}}
+function onGps(){
+  if(!map||!carMk)return;const ll=[gps.lon,gps.lat];carMk.setLngLat(ll);if(!carMk._map)carMk.addTo(map);
+  if(gps.head!=null&&!isNaN(gps.head)&&(gpsSpd||0)>5)carMk.setRotation(gps.head);
+  if(follow)map.easeTo({center:ll,zoom:Math.max(map.getZoom(),14),duration:800});
+}
+$('tvCentro').onclick=()=>{follow=true;$('tvCentro').classList.remove('pri');if(gps&&map)map.easeTo({center:[gps.lon,gps.lat],zoom:15})};
+
+// ---------- Trajeto: destino, rota e postos no caminho ----------
+$('tvRota').onclick=()=>{const r=store.get('rota',null);if(r)$('rDest').value=r.dest;rotaInfo();$('rota').classList.add('on')};
+$('rotaClose').onclick=()=>$('rota').classList.remove('on');
+function rotaInfo(){const r=store.get('rota',null);$('rotaInfo').textContent=r?`Trajeto para ${r.dest}: ${fmt(r.km,0)} km, cerca de ${Math.floor(r.min/60)}h${String(Math.round(r.min%60)).padStart(2,'0')}. ${(r.postos||[]).length} postos no caminho.${r.baixado?' Mapa do trajeto já guardado no celular.':''}`:'O trajeto sai da sua posição no GPS. Precisa de internet só para traçar.'}
+$('bRotaClr').onclick=()=>{store.set('rota',null);drawRota();rotaInfo();toast('Trajeto apagado.')};
+$('bRota').onclick=async()=>{
+  const q=$('rDest').value.trim();if(!q)return;
+  if(!netOK()){$('rotaInfo').textContent='Precisa de internet para traçar o trajeto (veja "Uso de internet" no Mais).';return}
+  if(!gps){$('rotaInfo').textContent='Esperando o GPS achar onde você está… Tente de novo em alguns segundos.';startGps();return}
+  $('bRota').disabled=true;$('rotaInfo').textContent='Procurando o destino…';
+  try{
+    const g=await (await netFetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&accept-language=pt-BR&q='+encodeURIComponent(q))).json();
+    if(!g.length)throw new Error('não achei esse lugar');
+    const to=[+g[0].lon,+g[0].lat];$('rotaInfo').textContent='Traçando o trajeto…';
+    const o=await (await netFetch(`https://router.project-osrm.org/route/v1/driving/${gps.lon},${gps.lat};${to[0]},${to[1]}?overview=full&geometries=geojson`)).json();
+    if(!o.routes||!o.routes.length)throw new Error('não achei caminho de carro');
+    let co=o.routes[0].geometry.coordinates;const step=Math.max(1,Math.floor(co.length/1500));co=co.filter((c,i)=>i%step===0||i===co.length-1);
+    const r={dest:g[0].display_name.split(',').slice(0,2).join(','),coords:co,km:o.routes[0].distance/1000,min:o.routes[0].duration/60,postos:[],quando:new Date().toLocaleString('pt-BR')};
+    store.set('rota',r);rotaInfo();drawRota();
+    $('rotaInfo').textContent+=' Procurando postos no caminho…';
+    try{const pts=[];const k=Math.max(1,Math.floor(co.length/120));for(let i=0;i<co.length;i+=k)pts.push(co[i][1].toFixed(4),co[i][0].toFixed(4));
+      const ov=await (await netFetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(`[out:json][timeout:25];node["amenity"="fuel"](around:1200,${pts.join(',')});out 120;`)})).json();
+      r.postos=(ov.elements||[]).map(e=>({lat:e.lat,lon:e.lon,n:e.tags?.name||'',b:e.tags?.brand||''}));store.set('rota',r);drawRota()}catch(e){log('Postos: '+e.message)}
+    rotaInfo();
+  }catch(e){$('rotaInfo').textContent='Não deu: '+e.message+'.'}
+  $('bRota').disabled=false;
+};
+// tiles: x,y de um ponto num zoom
+const tileXY=(lon,lat,z)=>{const n=2**z;return[Math.floor((lon+180)/360*n),Math.floor((1-Math.log(Math.tan(toRad(lat))+1/Math.cos(toRad(lat)))/Math.PI)/2*n)]};
+$('bMapDl').onclick=async()=>{
+  const r=store.get('rota',null);if(!r){$('mapDlInfo').textContent='Trace o trajeto primeiro.';return}
+  if(!netOK(true)){$('mapDlInfo').textContent='Sem internet liberada agora. Conecte no Wi-Fi.';return}
+  try{
+    const st=await (await fetch(STYLE)).json();const src=Object.values(st.sources).find(s=>s.type==='vector'&&s.url);
+    const tj=await (await fetch(src.url)).json();const tpl=tj.tiles[0];
+    const set=new Set();
+    for(let z=5;z<=13;z++){const buf=z>=12?1:0;let last='';for(let i=0;i<r.coords.length;i++){const[x,y]=tileXY(r.coords[i][0],r.coords[i][1],z);const k=x+'/'+y;if(k===last)continue;last=k;for(let dx=-buf;dx<=buf;dx++)for(let dy=-buf;dy<=buf;dy++)set.add(z+'/'+(x+dx)+'/'+(y+dy))}}
+    const list=[...set];const mb=list.length*0.045;
+    if(!await ask(`Baixar o mapa do trajeto? São ${list.length} pedaços, mais ou menos ${fmt(mb,0)} MB. Melhor no Wi-Fi.`))return;
+    $('bMapDl').disabled=true;let ok=0,bytes=0;
+    for(let i=0;i<list.length;i+=6){await Promise.all(list.slice(i,i+6).map(async t=>{const[z,x,y]=t.split('/');try{const res=await fetch(tpl.replace('{z}',z).replace('{x}',x).replace('{y}',y));const b=await res.clone().arrayBuffer();bytes+=b.byteLength;ok++}catch(e){}}));
+      $('mapDlInfo').textContent=`Baixando… ${Math.round((i+6)/list.length*100)}% (${fmt(bytes/1048576,1)} MB)`;if(bytes>60*1048576)break}
+    r.baixado=true;store.set('rota',r);$('mapDlInfo').textContent=`Pronto: ${ok} pedaços guardados (${fmt(bytes/1048576,1)} MB). O mapa do trajeto funciona sem sinal.`;mapCacheInfo();rotaInfo();
+  }catch(e){$('mapDlInfo').textContent='Não deu para baixar agora: '+e.message}
+  $('bMapDl').disabled=false;
+};
+$('tvGmaps').onclick=()=>{const r=store.get('rota',null);const u=r?`https://www.google.com/maps/dir/?api=1&destination=${r.coords[r.coords.length-1][1]},${r.coords[r.coords.length-1][0]}&travelmode=driving`:'https://www.google.com/maps';window.open(u,'_blank')};
+
+// ---------- Tela do modo viagem (6 números + aviso) ----------
+let tvT=null;
+function tvTick(){
+  const spd=carOn&&val['0D']!=null?val['0D']:gpsSpd;$('tvVel').textContent=spd!=null?Math.round(spd):'--';
+  $('tvKml').textContent=kmlNowV?fmt(kmlNowV,1):'--';const a=avgKml();$('tvMed').textContent=a?fmt(a,1):'--';
+  const t=val['05'];$('tvTemp').textContent=t!=null?Math.round(t):'--';$('tvTg').className='g'+(t!=null&&t>=num('tMax')?' b':t>102?' w':'');
+  $('tvAuto').textContent=tankL!=null&&a?fmt(tankL*a,0):'--';
+  const rs=restante();if(rs){$('tvDest').textContent=fmt(rs.km,0);$('tvDestL').textContent=rs.fora?'até o destino (fora do trajeto)':'km até o destino';$('tvPosto').textContent=rs.posto!=null?fmt(rs.posto,rs.posto<10?1:0):'--'}else{$('tvDest').textContent='--';$('tvPosto').textContent='--'}
+  const now=Date.now(),on=Object.values(alerts).filter(x=>now-x.seen<6*60000).sort((x,y)=>(x.nivel==='b'?0:1)-(y.nivel==='b'?0:1));
+  let av='',cl='';
+  if(on.length){av=on[0].txt;cl=on[0].nivel==='w'?'w':'b'}
+  else if(!running&&!carOn)av='Sem o adaptador: mostrando velocidade pelo GPS.';
+  else if(tankL!=null&&a&&rs&&tankL*a<rs.km){av=`O combustível não chega ao destino: abasteça${rs.posto!=null?' no posto a '+fmt(rs.posto,0)+' km':''}.`;cl='w'}
+  else if(tankL!=null&&tankL<7){av='Na reserva. Procure um posto.';cl='w'}
+  else av=lastMil?'Luz da injeção acesa. Veja o diagnóstico quando parar.':'Tudo certo com o carro.';
+  $('tvAviso').textContent=av;$('tvAviso').className=cl;
+}
+$('bTv').onclick=async()=>{
+  $('tv').classList.add('on');try{await document.documentElement.requestFullscreen?.()}catch(e){}
+  try{await screen.orientation?.lock?.('any')}catch(e){}
+  try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+  startGps();initMap();tvTick();clearInterval(tvT);tvT=setInterval(tvTick,1000);
+  if(map)setTimeout(()=>map.resize(),300);
+};
+$('tvSair').onclick=async()=>{$('tv').classList.remove('on');clearInterval(tvT);stopGps();try{await document.exitFullscreen?.()}catch(e){}};
 
 showTrip();showHist();
 if(!('serial' in navigator)&&!('bluetooth' in navigator))setSt('abra no Chrome do Android',false);
