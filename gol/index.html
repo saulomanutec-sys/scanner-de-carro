@@ -335,7 +335,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
     <p class="note">As informações vêm do manual do fabricante. Na dúvida, confira no manual do seu carro ou com o mecânico de confiança.</p>
   </div>
   <div class="card"><h3>Placa, IPVA e documentos</h3>
-    <div class="grid" style="grid-template-columns:minmax(0,1fr) 86px"><input id="plIn" placeholder="Placa (ex.: ABC1D23)" autocapitalize="characters" maxlength="8"><select id="plUf" aria-label="Estado"><option>BA</option><option>outro</option></select></div>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) 86px"><input id="plIn" placeholder="Placa (ex.: ABC1D23)" autocapitalize="characters" maxlength="8"><select id="plUf" aria-label="Estado"><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></div>
     <div class="row" style="margin:8px 0"><button class="pri" id="plSave">Guardar placa</button></div>
     <div id="plInfo"></div>
     <p class="note" style="margin-top:10px">O app avisa 30 dias antes de cada prazo vencer.</p>
@@ -1658,22 +1658,24 @@ function calcIpva(placa,ano){
 }
 function placaFmt(p){p=p.toUpperCase().replace(/[^A-Z0-9]/g,'');return/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(p)?p:null}
 function showPlaca(force){
-  const pl=store.get('placa',''),uf=store.get('uf','BA');$('plIn').value=pl;$('plUf').value=uf;
+  const pl=store.get('placa',''),uf=store.get('uf','BA');if(pl)$('plIn').value=pl;$('plUf').value=uf;
   if(!pl){$('plInfo').innerHTML='<p class="note">Digite a placa para o app calcular os prazos do IPVA e do licenciamento e avisar antes de vencer.</p>';return}
-  if(uf!=='BA'){$('plInfo').innerHTML=`<p class="note">Placa ${esc(pl)}. Por enquanto o app só tem o calendário da Bahia. Coloque as datas do seu estado abaixo, em IPVA e Licenciamento.</p>`;return}
+  const UFN={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};if(!UFN[uf]){store.set('uf','BA');return showPlaca(force)}
+  if(uf!=='BA'){const q=encodeURIComponent('emitir boleto IPVA '+UFN[uf]+' site oficial Sefaz Detran');
+    $('plInfo').innerHTML=`<div class="g"><div class="l">Placa ${esc(pl)} · ${UFN[uf]}</div><div class="tip">Por enquanto o app só calcula os prazos da Bahia. Coloque as datas do seu estado abaixo, em IPVA e Licenciamento.</div>
+    <a class="pri" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px;padding:14px;border-radius:12px;background:var(--acc);color:#14100c;font-weight:700;font-size:17px">Achar o site do IPVA de ${UFN[uf]}</a>
+    <div class="tip" style="margin-top:6px">Cada estado tem o seu site. Abra o resultado que termina em .gov.br, que é o oficial. Cuidado com sites falsos que geram Pix.</div></div>`;return}
   const hoje=new Date(),ano=hoje.getMonth()>=11?hoje.getFullYear()+1:hoje.getFullYear();const c=calcIpva(pl,ano);if(!c)return;
   $('plInfo').innerHTML=`<div class="g"><div class="l">Placa ${esc(pl)} · final ${c.final} · Bahia · IPVA ${ano}</div>
     <div class="tip" style="color:var(--ink);margin-top:4px">• Com 15% de desconto: pagando tudo até <b>${dBR(c.desc15)}</b> (como foi em ${ano-1}).<br>• Com 8% de desconto, ou a 1ª parcela: até <b>${dBR(c.c1)}</b>.<br>• Sem desconto, 5ª parcela e licenciamento: até <b>${dBR(c.c5)}</b>.</div>
     <div class="tip" style="margin-top:6px">${c.oficial?'Datas do calendário oficial da Sefaz-BA.':'Estimativa pelo calendário do ano passado. Confira quando a Sefaz-BA publicar o calendário oficial, normalmente em dezembro.'}</div>
     <div class="grid" style="grid-template-columns:minmax(0,1fr);margin-top:8px"><input id="plRen" inputmode="numeric" maxlength="11" placeholder="RENAVAM (11 números, está no documento do carro)"></div>
-    <div class="tip">O site da Sefaz-BA pede o RENAVAM. Guarde aqui uma vez: ele vai copiado quando você tocar no botão de baixo, é só colar.</div>
-    <a class="pri" id="plDae" href="https://servicos.sefaz.ba.gov.br/sistemas/IPVAA/Modulos/IPVAA/emissao_dae_ipva.aspx" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px;padding:14px;border-radius:12px;background:var(--acc);color:#14100c;font-weight:700;font-size:17px">Baixar boleto do IPVA (DAE)</a>
-    <div class="row" style="margin:8px 0 0"><a class="lk" id="plPix" href="https://www.ba.gov.br/" target="_blank" rel="noopener">Pagar tudo com Pix (ba.gov.br)</a><a class="lk" id="plDetran" href="https://www.detran.ba.gov.br/" target="_blank" rel="noopener">Detran-BA</a></div>
-    <div class="tip">O app não puxa os dados do carro sozinho, porque esses sites pedem verificação de segurança.</div></div>`;
+    <div class="tip">O site do Detran-BA pede para entrar com a sua conta gov.br e depois o RENAVAM. Guarde o RENAVAM aqui uma vez: ele vai copiado quando você tocar no botão de baixo, é só colar.</div>
+    <a class="pri" id="plDae" href="https://servicos.detran.ba.gov.br/veiculos/daelicenciamentointegrado" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px;padding:14px;border-radius:12px;background:var(--acc);color:#14100c;font-weight:700;font-size:17px">Baixar boleto do IPVA e licenciamento</a>
+    <div class="tip" style="margin-top:6px">Também dá para pagar só com o RENAVAM no app do Banco do Brasil, Bradesco ou Sicoob. O app não puxa os dados do carro sozinho, porque esses sites pedem login e verificação de segurança.</div></div>`;
   const ren=$('plRen');ren.value=store.get('renavam','');ren.onchange=()=>{const r=ren.value.replace(/\D/g,'');ren.value=r;if(r&&r.length!==11&&r.length!==9){toast('O RENAVAM tem 11 números.');return}store.set('renavam',r);if(r)toast('RENAVAM guardado.')};
   const cp=(t,m)=>()=>{if(!t)return;try{navigator.clipboard.writeText(t)}catch(e){}toast(m)};
-  $('plDae').onclick=()=>{const r=store.get('renavam','');if(r)cp(r,'RENAVAM copiado. Cole no site da Sefaz.')();else toast('Tenha o RENAVAM em mãos: está no documento do carro.')};
-  $('plPix').onclick=cp(store.get('renavam','')||pl,'Copiado. Cole na consulta.');$('plDetran').onclick=cp(pl,'Placa copiada. Cole na consulta.');
+  $('plDae').onclick=()=>{const r=store.get('renavam','');if(r)cp(r,'RENAVAM copiado. Entre com o gov.br e cole.')();else toast('Tenha o RENAVAM em mãos: está no documento do carro.')};
   const d=store.get('docs',{});const auto=store.get('docsAuto',{});
   if(force||!d.ipva||auto.ipva===d.ipva){d.ipva=c.c1;auto.ipva=c.c1}if(force||!d.lic||auto.lic===d.lic){d.lic=c.c5;auto.lic=c.c5}store.set('docs',d);store.set('docsAuto',auto);
 }
