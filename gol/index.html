@@ -334,8 +334,11 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
     <div class="list" id="ficha"></div>
     <p class="note">As informações vêm do manual do fabricante. Na dúvida, confira no manual do seu carro ou com o mecânico de confiança.</p>
   </div>
-  <div class="card"><h3>Documentos e prazos</h3>
-    <p class="note">O app avisa 30 dias antes de vencer.</p>
+  <div class="card"><h3>Placa, IPVA e documentos</h3>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) 86px"><input id="plIn" placeholder="Placa (ex.: ABC1D23)" autocapitalize="characters" maxlength="8"><select id="plUf" aria-label="Estado"><option>BA</option><option>outro</option></select></div>
+    <div class="row" style="margin:8px 0"><button class="pri" id="plSave">Guardar placa</button></div>
+    <div id="plInfo"></div>
+    <p class="note" style="margin-top:10px">O app avisa 30 dias antes de cada prazo vencer.</p>
     <div id="docs"></div>
   </div>
   <details class="card"><summary>Registrar serviço<span>óleo, peças, revisão</span></summary>
@@ -1209,7 +1212,7 @@ function responder(raw){
   const q=norm(raw);const r=[];
   const code=raw.toUpperCase().match(/\b([PCBU][0-9][0-9A-F]{3})\b/);
   if(code){const i=dtcInfo(code[1]),cp=compOf(code[1]);return`${code[1]}: ${i.d}.${i.h?'\n'+i.h:''}${cp?`\n\nA peça: ${cp.n}. ${cp.o}\nSintomas comuns: ${cp.s}\nO que fazer: ${cp.f}`:''}\n\nNo Diagnóstico tem os botões para pesquisar e ver vídeos desse código.`}
-  if(has(q,'quanto custa','preco d','valor d','onde compro','onde comprar','mais barato')){const nm=raw.replace(/^(quanto custa|qual o pre[çc]o d[aoe]s?|valor d[aoe]s?|onde compro|onde comprar|mais barato)\s*/i,'').replace(/\?/g,'').trim()||'óleo do motor';setTimeout(()=>abrePreco(nm),400);return`Vou abrir a pesquisa de preço de "${termoPeca(nm)}". Lá tem Mercado Livre, Google Shopping, Preço da Hora Bahia e autopeças perto. Se achar um bom preço, anote: eu guardo a loja e a data.`}
+  if(has(q,'quanto custa','preco d','valor d','onde compro','onde comprar','mais barato')){const nm=raw.replace(/^(quanto custa|qual o pre[çc]o d[aoe]s?|valor d[aoe]s?|onde compro|onde comprar|mais barato)\s*/i,'').replace(/\?/g,'').trim()||'óleo do motor';setTimeout(()=>abrePreco(nm),400);return`Vou abrir a pesquisa de preço de "${termoPeca(nm)}". Primeiro no Google, e também dá para ver no Mercado Livre e nas autopeças perto. Se achar um bom preço, anote: eu guardo a loja e a data.`}
   if(has(q,'oi','ola','bom dia','boa tarde','boa noite','e ai')&&q.length<20)return'Oi, Sr. Saulo! Sou o assistente do Gol. Posso falar do consumo, tanque, temperatura, bateria, falhas, sensores e manutenção. Pergunte, ou toque numa das sugestões.';
   if(has(q,'como esta','como ta','tudo bem com','resumo','situacao','saude','estado do carro','check')){
     if(!carOn)r.push(running?'O adaptador está ligado, mas o carro ainda não respondeu. Ligue a ignição.':'Não estou conectado ao carro agora. O que sei vem da última vez.');
@@ -1523,7 +1526,8 @@ const GUIA=[
  ['Sensores','Todos os sensores que o carro libera, separados por sistema, com o menor e o maior valor. Borda amarela ou vermelha quer dizer fora do normal. (Só no perfil completo.)'],
  ['Manutenção e Revisão','Coloque o km do painel uma vez. Registre cada serviço (óleo, peças, valor, oficina). Os lembretes avisam por km ou por tempo. A ficha do carro diz o óleo certo e marcas boas. Em "Documentos e prazos" anote IPVA, licenciamento, seguro e CNH.'],
  ['Assistente','O botão laranja redondo. Pergunte do jeito que falaria: "como está o carro?", "quanto tem no tanque?", "o que é P0171?", "qual óleo usar?". Ele responde com os dados do seu carro e funciona sem internet.'],
- ['Preço das peças','Em cada peça da ficha, dos lembretes e dos códigos tem o botão "Ver preço". Na primeira vez o app pergunta se pode pesquisar na internet. Ele já monta o nome certo da peça para o seu carro e abre o Mercado Livre, o Google Shopping, o Preço da Hora Bahia (que mostra a loja e o dia da última venda) e as autopeças perto de você. Achou um bom preço? Anote o valor e a loja: o app guarda e mostra o mais barato.'],
+ ['Placa e IPVA','Em Manutenção e Revisão, no cartão "Placa, IPVA e documentos", digite a placa. Na Bahia o app calcula pelo final da placa os prazos do IPVA (com 15% e 8% de desconto, e sem desconto) e do licenciamento, e avisa 30 dias antes. Os botões abrem a Sefaz-BA e o Detran-BA com a placa já copiada, para ver o valor e os débitos.'],
+ ['Preço das peças','Em cada peça da ficha, dos lembretes e dos códigos tem o botão "Ver preço". Na primeira vez o app pergunta se pode pesquisar na internet. Ele já monta o nome certo da peça para o seu carro e abre a pesquisa no Google. Também dá para ver no Mercado Livre e nas autopeças perto de você. Achou um bom preço? Anote o valor e a loja: o app guarda e mostra o mais barato.'],
  ['Avisos e voz','Os avisos aparecem no alto da tela. Cada um fala no máximo 10 vezes, com cada vez mais tempo entre uma e outra. "Entendi" cala aquele aviso. O alto-falante no topo liga e desliga a voz.'],
  ['Internet','O carro funciona sem internet. A internet serve para o mapa, traçar trajeto, achar postos e pesquisar códigos. Em Mais → Mapa e internet você escolhe "só o necessário", "só no Wi-Fi" ou "nunca", e vê quantos MB o app usou no mês.'],
  ['Cópia de segurança','Em Mais → Dados do app, toque em "Salvar cópia de segurança" de vez em quando. Se trocar de celular, é só restaurar.'],
@@ -1609,7 +1613,7 @@ if(!store.get('onbFeito',false))abreOnb();
 setTimeout(docsAlert,6000);
 
 // ---------- Pesquisa de preço das peças ----------
-// O app não puxa preço sozinho (Mercado Livre e Preço da Hora não abrem isso para apps de fora).
+// O app não puxa preço sozinho (as lojas não abrem isso para apps de fora).
 // Ele monta o nome certo da peça, pergunta se pode usar a internet e abre as buscas; o dono anota o que achou.
 function carroTermo(){const v=veicAtual();return v?'Gol G4 1.0':(store.get('veicOutro',{}).nome||'')}
 function termoPeca(nome){nome=nome.replace(/^(a|o|as|os|um|uma)\s+/i,'');const n=norm(nome),c=carroTermo(),v=veicAtual();
@@ -1624,14 +1628,13 @@ let pAtual='';
 function abrePreco(nome){pAtual=termoPeca(nome);$('pTermo').value=pAtual;$('preco').classList.add('on');renderPreco()}
 function renderPreco(){
   const ok=store.get('precoOk',null),t=$('pTermo').value.trim(),q=encodeURIComponent(t);
-  if(ok==null){$('pAsk').innerHTML=`<div class="g" style="margin:10px 0"><b>Posso pesquisar o preço na internet?</b><div class="tip">Vou abrir o Mercado Livre, o Google Shopping e o Preço da Hora Bahia já com o nome da peça. Gasta pouca internet.</div><div class="row"><button class="pri" id="pSim">Pode pesquisar</button><button id="pNao">Agora não</button></div></div>`;$('pLinks').innerHTML='';$('pNota').textContent='';
+  if(ok==null){$('pAsk').innerHTML=`<div class="g" style="margin:10px 0"><b>Posso pesquisar o preço na internet?</b><div class="tip">Vou abrir a pesquisa do Google já com o nome da peça, e também dá para ver no Mercado Livre e nas autopeças perto. Gasta pouca internet.</div><div class="row"><button class="pri" id="pSim">Pode pesquisar</button><button id="pNao">Agora não</button></div></div>`;$('pLinks').innerHTML='';$('pNota').textContent='';
     $('pSim').onclick=()=>{store.set('precoOk',true);renderPreco()};$('pNao').onclick=()=>{store.set('precoOk',false);renderPreco()};}
   else if(!ok){$('pAsk').innerHTML=`<p class="note">A pesquisa na internet está desligada. <button class="mini" id="pLiga">Ligar pesquisa</button></p>`;$('pLinks').innerHTML='';$('pNota').textContent='';$('pLiga').onclick=()=>{store.set('precoOk',true);renderPreco()}}
   else{$('pAsk').innerHTML='';
     const near=gps?`@${gps.lat},${gps.lon},14z`:'';
-    $('pLinks').innerHTML=`<a class="lk" href="https://lista.mercadolivre.com.br/${encodeURIComponent(t.replace(/\s+/g,'-'))}" target="_blank" rel="noopener">Mercado Livre</a><a class="lk" href="https://www.google.com/search?tbm=shop&q=${q}" target="_blank" rel="noopener">Google Shopping</a><a class="lk" id="pPH" href="https://precodahora.ba.gov.br/" target="_blank" rel="noopener">Preço da Hora Bahia</a><a class="lk" href="https://www.google.com/maps/search/autope%C3%A7as/${near}" target="_blank" rel="noopener">Autopeças perto</a>`;
-    $('pNota').textContent=navigator.onLine?'No Preço da Hora, o nome da peça já vai copiado: é só colar na busca. Lá aparece a loja, o endereço e o dia da última venda.':'Sem internet agora. As buscas abrem quando tiver sinal; dá para anotar preço mesmo assim.';
-    $('pPH').onclick=()=>{try{navigator.clipboard.writeText(t)}catch(e){}toast('Nome da peça copiado. Cole na busca do Preço da Hora.')};}
+    $('pLinks').innerHTML=`<a class="lk" style="grid-column:1/-1;background:var(--acc);color:#14100c;font-weight:700;border-color:var(--acc)" href="https://www.google.com/search?tbm=shop&q=${q}" target="_blank" rel="noopener">Pesquisar preço no Google</a><span class="tip" style="grid-column:1/-1">Outras opções:</span><a class="lk" href="https://lista.mercadolivre.com.br/${encodeURIComponent(t.replace(/\s+/g,'-'))}" target="_blank" rel="noopener">Mercado Livre</a><a class="lk" href="https://www.google.com/maps/search/autope%C3%A7as/${near}" target="_blank" rel="noopener">Autopeças perto</a>`;
+    $('pNota').textContent=navigator.onLine?'':'Sem internet agora. As buscas abrem quando tiver sinal; dá para anotar preço mesmo assim.';}
   const h=(store.get('precos',{})[t]||[]);const min=h.length?Math.min(...h.map(x=>x.v)):null;
   $('pHist').innerHTML=h.length?h.slice().reverse().map(x=>`<div class="it"><span class="dot ${x.v===min?'ok':''}"></span><div><b>R$ ${fmt(x.v,2)}</b> · ${esc(x.loja||'sem loja')}<div class="tip">${esc(x.d)}${x.v===min?' · mais barato anotado':''}</div></div></div>`).join(''):'<p class="note">Nenhum preço anotado para essa peça ainda.</p>';
 }
@@ -1640,6 +1643,37 @@ $('bPSave').onclick=()=>{const v=parseFloat(String($('pVal').value).replace(',',
 $('precoClose').onclick=()=>$('preco').classList.remove('on');$('preco').onclick=e=>{if(e.target.id==='preco')$('precoClose').onclick()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-preco]');if(b){e.preventDefault();e.stopPropagation();abrePreco(b.dataset.preco)}},true);
 showFicha();showMaint();
+
+// ---------- Placa, IPVA e licenciamento (Bahia) ----------
+// O calendário segue o final da placa. Enquanto a Sefaz-BA não publica o do ano, o app estima pelo padrão de 2026
+// (1ª cota/desconto de 8%: finais 1-2 em março, 3-4 abril, 5-6 maio, 7-8 junho, 9-0 julho; 5ª cota e licenciamento 4 meses depois).
+const IPVA_OFICIAL={2026:{1:['2026-03-30','2026-07-30'],2:['2026-03-31','2026-07-31'],9:[null,'2026-11-27'],0:[null,'2026-11-30']}};
+function ultimoUtil(y,m){let d=new Date(y,m,0);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()-1);return d}
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function calcIpva(placa,ano){
+  const f=+(placa.match(/(\d)\D*$/)||[])[1];if(isNaN(f))return null;
+  const of=IPVA_OFICIAL[ano]?.[f];const m1={1:3,2:3,3:4,4:4,5:5,6:5,7:6,8:6,9:7,0:7}[f];
+  const dia=(y,m)=>{const u=ultimoUtil(y,m);if(f%2===1){u.setDate(u.getDate()-1);while(u.getDay()===0||u.getDay()===6)u.setDate(u.getDate()-1)}return u};
+  return{final:f,ano,c1:of?.[0]||iso(dia(ano,m1)),c5:of?.[1]||iso(dia(ano,m1+4)),oficial:!!of,desc15:ano+'-02-10'};
+}
+function placaFmt(p){p=p.toUpperCase().replace(/[^A-Z0-9]/g,'');return/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(p)?p:null}
+function showPlaca(force){
+  const pl=store.get('placa',''),uf=store.get('uf','BA');$('plIn').value=pl;$('plUf').value=uf;
+  if(!pl){$('plInfo').innerHTML='<p class="note">Digite a placa para o app calcular os prazos do IPVA e do licenciamento e avisar antes de vencer.</p>';return}
+  if(uf!=='BA'){$('plInfo').innerHTML=`<p class="note">Placa ${esc(pl)}. Por enquanto o app só tem o calendário da Bahia. Coloque as datas do seu estado abaixo, em IPVA e Licenciamento.</p>`;return}
+  const hoje=new Date(),ano=hoje.getMonth()>=11?hoje.getFullYear()+1:hoje.getFullYear();const c=calcIpva(pl,ano);if(!c)return;
+  $('plInfo').innerHTML=`<div class="g"><div class="l">Placa ${esc(pl)} · final ${c.final} · Bahia · IPVA ${ano}</div>
+    <div class="tip" style="color:var(--ink);margin-top:4px">• Com 15% de desconto: pagando tudo até <b>${dBR(c.desc15)}</b> (como foi em ${ano-1}).<br>• Com 8% de desconto, ou a 1ª parcela: até <b>${dBR(c.c1)}</b>.<br>• Sem desconto, 5ª parcela e licenciamento: até <b>${dBR(c.c5)}</b>.</div>
+    <div class="tip" style="margin-top:6px">${c.oficial?'Datas do calendário oficial da Sefaz-BA.':'Estimativa pelo calendário do ano passado. Confira quando a Sefaz-BA publicar o calendário oficial, normalmente em dezembro.'}</div>
+    <div class="row" style="margin:8px 0 0"><a class="lk" id="plSefaz" href="https://www.sefaz.ba.gov.br/" target="_blank" rel="noopener">Ver valor e débitos na Sefaz-BA</a><a class="lk" id="plDetran" href="https://www.detran.ba.gov.br/" target="_blank" rel="noopener">Detran-BA</a></div>
+    <div class="tip">A placa vai copiada: é só colar na consulta. O app não puxa os dados do carro sozinho, porque esses sites pedem verificação de segurança.</div></div>`;
+  const cp=()=>{try{navigator.clipboard.writeText(pl)}catch(e){}toast('Placa copiada. Cole na consulta.')};$('plSefaz').onclick=cp;$('plDetran').onclick=cp;
+  const d=store.get('docs',{});const auto=store.get('docsAuto',{});
+  if(force||!d.ipva||auto.ipva===d.ipva){d.ipva=c.c1;auto.ipva=c.c1}if(force||!d.lic||auto.lic===d.lic){d.lic=c.c5;auto.lic=c.c5}store.set('docs',d);store.set('docsAuto',auto);
+}
+$('plSave').onclick=()=>{const p=placaFmt($('plIn').value);if(!p){toast('Placa inválida. Exemplo: ABC1D23 ou ABC1234.');return}store.set('placa',p);store.set('uf',$('plUf').value);showPlaca(true);showDocs();toast('Placa guardada. Prazos calculados.')};
+$('plUf').onchange=()=>{store.set('uf',$('plUf').value);showPlaca();showDocs()};
+showPlaca();showDocs();
 
 showTrip();showHist();
 if(!('serial' in navigator)&&!('bluetooth' in navigator))setSt('abra no Chrome do Android',false);
