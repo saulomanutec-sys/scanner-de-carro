@@ -406,10 +406,10 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
 .tb{display:flex;align-items:center;gap:6px;padding:0 12px}
 @media(max-width:600px){.tb span{display:none}.tb{width:48px;min-height:48px;padding:0;justify-content:center;border-radius:50%}.tvp .g .n{font-size:22px}.tvp .g.big .n{font-size:34px}.tvp .g .l{font-size:11px}}
 #tvBig{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:2;background:#0d0f12;padding:20px}
-#tvBig .bn{font-size:min(46vw,46vh);font-weight:800;line-height:.9;color:var(--acc);font-variant-numeric:tabular-nums}#tvBig .bu{font-size:22px;color:var(--mute);margin-top:6px}#tvBig .bs{font-size:20px;margin-top:22px;line-height:1.5}
+#tvBig .bn{font-size:min(46vw,46vh);font-weight:800;line-height:.9;color:var(--acc);font-variant-numeric:tabular-nums}#tvBig .bu{font-size:22px;color:var(--mute);margin-top:18px}#tvBig .bs{font-size:20px;margin-top:22px;line-height:1.5}
 #tvMini{position:absolute;left:12px;bottom:14px;z-index:2;display:none;background:#0d0f12e6;border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-size:15px;color:var(--mute)}#tvMini b{font-size:30px;color:var(--acc);margin-right:2px}
-#tv[data-v=vel] #tvBig,#tv[data-v=cons] #tvBig{display:flex}#tv[data-v=vel] .tvp,#tv[data-v=cons] .tvp,#tv[data-v=mapa] .tvp{display:none}
-#tv[data-v=cons] #tvBig .bn{font-size:min(30vw,40vh)}#tv[data-v=mapa] #tvMini{display:block}#tv[data-v=vel] #tvCentro,#tv[data-v=cons] #tvCentro{display:none}
+#tv[data-v=vel] #tvBig,#tv[data-v=cons] #tvBig,#tv[data-v=rpm] #tvBig{display:flex}#tv[data-v=vel] .tvp,#tv[data-v=cons] .tvp,#tv[data-v=rpm] .tvp,#tv[data-v=mapa] .tvp{display:none}#tv[data-v=rpm] #tvCentro{display:none}
+#tv[data-v=cons] #tvBig .bn{font-size:min(30vw,40vh)}#tv[data-v=rpm] #tvBig .bn{font-size:min(24vw,38vh)}#tvBig{padding:72px 20px 20px!important}#tv[data-v=mapa] #tvMini{display:block}#tv[data-v=vel] #tvCentro,#tv[data-v=cons] #tvCentro{display:none}
 #tvVistas,#rota{z-index:12}
 .vop{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:64px;margin:8px 0;font-size:17px}.vop.on{border-color:var(--acc);color:var(--acc)}.vop small{display:block;font-size:13px;color:var(--mute)}
 .tvtop button{background:#0d0f12e6;backdrop-filter:blur(6px);min-height:44px;font-size:14px}
@@ -420,7 +420,8 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
 .tvp .g.big .n{font-size:40px;color:var(--acc)}
 #tvAviso{grid-column:1/-1;text-align:left;font-size:15px;padding:10px 12px;border-radius:14px;background:#0d0f12e6;border:1px solid var(--line)}
 #tvAviso.w{border-color:var(--warn);color:#ffe9b0}#tvAviso.b{border-color:var(--bad);color:#ffd9d9}
-@media(orientation:landscape){.tvp{left:auto;top:64px;width:300px;grid-template-columns:repeat(2,minmax(0,1fr));align-content:end}}
+@media(orientation:landscape){.tvp{left:auto;top:70px;width:300px;grid-template-columns:repeat(2,minmax(0,1fr));align-content:end}}
+@media(orientation:landscape) and (max-height:520px){.tvp{gap:6px}.tvp .g{padding:4px 6px}.tvp .g .n{font-size:20px}.tvp .g.big .n{font-size:28px}.tvp .g .l{font-size:11px}#tvAviso{font-size:13px;padding:6px 10px}#tvBig .bn{font-size:min(30vw,52vh)}#tvBig .bs{margin-top:10px}}
 .carro{width:34px;height:34px}.carro svg{width:100%;height:100%;filter:drop-shadow(0 2px 4px #000a)}
 .posto{width:26px;height:26px;border-radius:50%;background:#1c2128;border:2px solid var(--blue);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--blue)}
 .pin{width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--acc);border:2px solid #fff}
@@ -434,7 +435,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
     <button id="tvCentro" class="tb" aria-label="Centralizar no carro"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>Centralizar</span></button>
     <button id="tvGmaps" class="tb" aria-label="Abrir no Google Maps"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span>G. Maps</span></button>
   </div>
-  <div id="tvBig"><div class="bn" id="tvBigN">0</div><div class="bu" id="tvBigU">km/h</div><div class="bs" id="tvBigS"></div></div>
+  <div id="tvBig"><div class="bn" id="tvBigN">0</div><div class="bu" id="tvBigU">km/h</div><div id="tvRpmBar" style="display:none;width:min(80vw,520px);height:14px;border-radius:7px;background:var(--line);margin-top:16px;overflow:hidden"><i style="display:block;height:100%;width:0;background:var(--blue);transition:width .3s"></i></div><div class="bs" id="tvBigS"></div></div>
   <div id="tvMini"><b id="tvMiniV">0</b> km/h</div>
   <div class="tvp">
     <div class="g big"><div class="n" id="tvVel">0</div><div class="l">km/h</div></div>
@@ -450,6 +451,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
   <div class="top"><b>O que mostrar</b><button class="ib" id="vClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <button class="vop" data-v="tudo"><div>Mapa e números<small>O mapa com os 6 números e o aviso</small></div></button>
   <button class="vop" data-v="vel"><div>Só a velocidade<small>Número bem grande, fácil de ver</small></div></button>
+  <button class="vop" data-v="rpm"><div>Só a rotação<small>RPM do motor bem grande, com uma barra que muda de cor</small></div></button>
   <button class="vop" data-v="cons"><div>Só o consumo<small>Km por litro agora, com a média embaixo</small></div></button>
   <button class="vop" data-v="mapa"><div>Só o mapa<small>A localização do carro, com a velocidade num cantinho</small></div></button>
 </div></div>
@@ -1457,6 +1459,9 @@ function tvTick(){
   $('tvAviso').textContent=av;$('tvAviso').className=cl;
   const vv=$('tv').dataset.v;$('tvMiniV').textContent=spd!=null?Math.round(spd):'--';
   if(vv==='vel'){$('tvBigN').textContent=spd!=null?Math.round(spd):'--';$('tvBigU').textContent='km/h';$('tvBigS').innerHTML=`${t!=null?Math.round(t)+' °C motor':''}${kmlNowV?' · '+fmt(kmlNowV,1)+' km/l':''}${cl?`<br><span style="color:var(--${cl==='b'?'bad':'warn'})">${esc(av)}</span>`:''}`}
+  $('tvRpmBar').style.display=vv==='rpm'?'block':'none';
+  if(vv==='rpm'){const r=carOn?val['0C']:null;$('tvBigN').textContent=r!=null?fmt(Math.round(r/10)*10):'--';$('tvBigU').textContent='RPM';const pc=r?Math.min(r/6500*100,100):0,cor=r>4500?'var(--bad)':r>3000?'var(--warn)':'var(--blue)';const bi=$('tvRpmBar').firstChild;bi.style.width=pc+'%';bi.style.background=cor;
+    $('tvBigS').innerHTML=`${spd!=null?Math.round(spd)+' km/h':''}${t!=null?' · '+Math.round(t)+' °C motor':''}${r>3000&&(spd||0)>15?'<br><span style="color:var(--warn)">Rotação alta: se puder, suba a marcha.</span>':''}${cl?`<br><span style="color:var(--${cl==='b'?'bad':'warn'})">${esc(av)}</span>`:''}`}
   if(vv==='cons'){$('tvBigN').textContent=kmlNowV?fmt(kmlNowV,1):'--';$('tvBigU').textContent='km por litro agora';$('tvBigS').innerHTML=`Média: <b>${a?fmt(a,1):'--'}</b> km/l${tankL!=null&&a?` · autonomia ${fmt(tankL*a,0)} km`:''}${cl?`<br><span style="color:var(--${cl==='b'?'bad':'warn'})">${esc(av)}</span>`:''}`}
 }
 $('bTv').onclick=async()=>{
