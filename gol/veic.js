@@ -16,7 +16,7 @@ window.VEIC={
  'gol-g4-10':{nome:'VW Gol G4 1.0 Flex',anos:'2008 a 2014',motor:'1.0 8V EA111 Total Flex',disp:0.999,tanque:55,comb:'Flex (gasolina e etanol)',
   ficha:[
    ['Óleo do motor','SAE 5W-40 sintético, norma VW 502 00. Compre 4 litros com o filtro (sobra um pouco para completar). Confira na vareta: entre o mínimo e o máximo.','oleo',
-    'Não use 15W-40 mineral nesse motor: ele forma borra. A borra que aparece na vareta e na tampa costuma vir de óleo fora da norma ou de troca atrasada.'],
+    'É normal o motor gastar um pouco de óleo: o manual da Volkswagen considera normal até meio litro a cada 1.000 km nesse motor. Por isso, confira a vareta a cada 1.000 km (ou uma vez por semana), com o carro no plano e o motor desligado há alguns minutos. Se estiver perto do mínimo, complete com o mesmo óleo 5W-40 VW 502 00, sem passar do máximo. Isso não é uma manutenção, é só completar. Se baixar mais que isso, ou se pingar no chão, procure um mecânico.\nNão use 15W-40 mineral nesse motor: ele forma borra. A borra que aparece na vareta e na tampa costuma vir de óleo fora da norma ou de troca atrasada.'],
    ['Filtro de óleo','Trocar junto com o óleo, toda vez.','filtros'],
    ['Óleo do câmbio','Câmbio manual MQ200: óleo SAE 75W ou 75W-80, API GL-4 (não use GL-5). Cerca de 2 litros. Confirme a quantidade na oficina ou no manual.','cambio',
     'Câmbio "ruim" às vezes melhora com óleo novo e certo, mas não resolve sincronizado gasto.'],
