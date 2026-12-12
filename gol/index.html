@@ -1665,9 +1665,15 @@ function showPlaca(force){
   $('plInfo').innerHTML=`<div class="g"><div class="l">Placa ${esc(pl)} · final ${c.final} · Bahia · IPVA ${ano}</div>
     <div class="tip" style="color:var(--ink);margin-top:4px">• Com 15% de desconto: pagando tudo até <b>${dBR(c.desc15)}</b> (como foi em ${ano-1}).<br>• Com 8% de desconto, ou a 1ª parcela: até <b>${dBR(c.c1)}</b>.<br>• Sem desconto, 5ª parcela e licenciamento: até <b>${dBR(c.c5)}</b>.</div>
     <div class="tip" style="margin-top:6px">${c.oficial?'Datas do calendário oficial da Sefaz-BA.':'Estimativa pelo calendário do ano passado. Confira quando a Sefaz-BA publicar o calendário oficial, normalmente em dezembro.'}</div>
-    <div class="row" style="margin:8px 0 0"><a class="lk" id="plSefaz" href="https://www.sefaz.ba.gov.br/" target="_blank" rel="noopener">Ver valor e débitos na Sefaz-BA</a><a class="lk" id="plDetran" href="https://www.detran.ba.gov.br/" target="_blank" rel="noopener">Detran-BA</a></div>
-    <div class="tip">A placa vai copiada: é só colar na consulta. O app não puxa os dados do carro sozinho, porque esses sites pedem verificação de segurança.</div></div>`;
-  const cp=()=>{try{navigator.clipboard.writeText(pl)}catch(e){}toast('Placa copiada. Cole na consulta.')};$('plSefaz').onclick=cp;$('plDetran').onclick=cp;
+    <div class="grid" style="grid-template-columns:minmax(0,1fr);margin-top:8px"><input id="plRen" inputmode="numeric" maxlength="11" placeholder="RENAVAM (11 números, está no documento do carro)"></div>
+    <div class="tip">O site da Sefaz-BA pede o RENAVAM. Guarde aqui uma vez: ele vai copiado quando você tocar no botão de baixo, é só colar.</div>
+    <a class="pri" id="plDae" href="https://servicos.sefaz.ba.gov.br/sistemas/IPVAA/Modulos/IPVAA/emissao_dae_ipva.aspx" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px;padding:14px;border-radius:12px;background:var(--acc);color:#14100c;font-weight:700;font-size:17px">Baixar boleto do IPVA (DAE)</a>
+    <div class="row" style="margin:8px 0 0"><a class="lk" id="plPix" href="https://www.ba.gov.br/" target="_blank" rel="noopener">Pagar tudo com Pix (ba.gov.br)</a><a class="lk" id="plDetran" href="https://www.detran.ba.gov.br/" target="_blank" rel="noopener">Detran-BA</a></div>
+    <div class="tip">O app não puxa os dados do carro sozinho, porque esses sites pedem verificação de segurança.</div></div>`;
+  const ren=$('plRen');ren.value=store.get('renavam','');ren.onchange=()=>{const r=ren.value.replace(/\D/g,'');ren.value=r;if(r&&r.length!==11&&r.length!==9){toast('O RENAVAM tem 11 números.');return}store.set('renavam',r);if(r)toast('RENAVAM guardado.')};
+  const cp=(t,m)=>()=>{if(!t)return;try{navigator.clipboard.writeText(t)}catch(e){}toast(m)};
+  $('plDae').onclick=()=>{const r=store.get('renavam','');if(r)cp(r,'RENAVAM copiado. Cole no site da Sefaz.')();else toast('Tenha o RENAVAM em mãos: está no documento do carro.')};
+  $('plPix').onclick=cp(store.get('renavam','')||pl,'Copiado. Cole na consulta.');$('plDetran').onclick=cp(pl,'Placa copiada. Cole na consulta.');
   const d=store.get('docs',{});const auto=store.get('docsAuto',{});
   if(force||!d.ipva||auto.ipva===d.ipva){d.ipva=c.c1;auto.ipva=c.c1}if(force||!d.lic||auto.lic===d.lic){d.lic=c.c5;auto.lic=c.c5}store.set('docs',d);store.set('docsAuto',auto);
 }
