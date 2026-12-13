@@ -44,7 +44,7 @@ header h1{font-size:18px;margin:0;flex:1}
 .seg button{min-height:42px;font-size:14px;background:transparent}.seg button.on{background:var(--card2);border-color:var(--acc);color:var(--acc);font-weight:700}
 </style>
 <header>
-  <h1>Gol Meia Lua</h1>
+  <h1>A Bordo</h1>
   <button class="chip" id="conChip" aria-label="Conexão Bluetooth"><i></i><span id="st">desconectado</span></button>
   <button class="ib" id="bAjuda" aria-label="Guia do app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></button>
   <button class="ib" id="bVoz" aria-label="Voz dos avisos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="vozOn" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path id="vozOff" d="M16 9l5 6M21 9l-5 6" style="display:none"/></svg></button>
@@ -198,7 +198,7 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
   <div class="card"><h3>Códigos de falha</h3><div class="list" id="dtc"><p class="note">Aparecem aqui depois do check-up.</p></div></div>
   <div class="card tec"><h3>Cilindros</h3>
     <div class="cyl" id="cyl"><div><b>—</b><span>Cil. 1</span></div><div><b>—</b><span>Cil. 2</span></div><div><b>—</b><span>Cil. 3</span></div><div><b>—</b><span>Cil. 4</span></div></div>
-    <p class="tip" id="cylTip">Contagem de falha de queima em cada cilindro, se o módulo do Gol informar.</p></div>
+    <p class="tip" id="cylTip">Contagem de falha de queima em cada cilindro, se o módulo do carro informar.</p></div>
   <div class="card"><h3>Avisos recentes</h3><div class="list" id="alHist"><p class="note">Nenhum aviso ainda.</p></div></div>
   <div class="card tec"><h3>Monitores (prontos e não prontos)</h3>
     <p class="note">São os testes que o próprio módulo faz no carro. "Não pronto" é normal logo depois de apagar falhas ou desligar a bateria.</p>
@@ -210,7 +210,7 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
 
 <!-- SENSORES -->
 <section class="tab" id="t-sensores">
-  <p class="note">Tudo que o módulo do Gol libera, separado por sistema. Embaixo de cada valor: menor e maior desde que conectou. Borda amarela ou vermelha quer dizer fora do normal.</p>
+  <p class="note">Tudo que o módulo do carro libera, separado por sistema. Embaixo de cada valor: menor e maior desde que conectou. Borda amarela ou vermelha quer dizer fora do normal.</p>
   <div id="sens"></div>
   <div class="row"><button id="bMM">Zerar menor e maior</button></div>
 </section>
@@ -320,7 +320,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
 <main>
   <div class="card"><h3>Quilometragem do carro</h3>
     <div class="n" id="odo" style="font-size:34px;font-weight:800">--<small style="font-size:14px;color:var(--mute)"> km</small></div>
-    <div class="tip">Digite o que o painel do Gol marca. Depois o app soma sozinho o que você rodar conectado.</div>
+    <div class="tip">Digite o que o painel do carro marca. Depois o app soma sozinho o que você rodar conectado.</div>
     <div class="grid" style="margin-top:10px"><input id="odoIn" type="number" inputmode="numeric" placeholder="Km do painel"><button class="pri" id="bOdo">Atualizar km</button></div>
   </div>
   <div class="card"><h3>Resumo</h3>
@@ -392,7 +392,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
 </style>
 <button id="fabAj" aria-label="Assistente do carro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01" stroke-linecap="round" stroke-width="3"/></svg></button>
 <div class="sheet" id="aj"><div>
-  <div class="top"><b>Assistente do Gol</b><button class="ib" id="ajClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="top"><b>Assistente do carro</b><button class="ib" id="ajClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="msgs" id="ajMsgs"></div>
   <div class="chips" id="ajChips"></div>
   <div class="ajin"><input id="ajIn" placeholder="Pergunte sobre o carro…" enterkeyhint="send"><button class="ib" id="ajMic" aria-label="Falar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="ib pri" id="ajSend" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l16-8-6 16-2-6z"/></svg></button></div>
@@ -919,7 +919,7 @@ function checkAlerts(){
 
 // ---------- Diagnóstico ----------
 const DTC={};DTC_PT.trim().split('\n').forEach(l=>{const[c,d,h]=l.split('|');DTC[c]={d,h}});
-function dtcInfo(c){if(DTC[c])return DTC[c];const f=DTC_FAM[c.slice(0,3)]||DTC_FAM[c.slice(0,2)]||DTC_FAM[c[0]]||'Outro sistema';return{d:c[1]!=='0'&&c[0]==='P'&&(c[1]==='1'||c[1]==='3')?'Código próprio da VW — '+f:f,h:'Pesquise "'+c+' Gol G4" para detalhes.'}}
+function dtcInfo(c){if(DTC[c])return DTC[c];const f=DTC_FAM[c.slice(0,3)]||DTC_FAM[c.slice(0,2)]||DTC_FAM[c[0]]||'Outro sistema';return{d:c[1]!=='0'&&c[0]==='P'&&(c[1]==='1'||c[1]==='3')?((veicAtual()?.fab)?'Código próprio da '+veicAtual().fab+' — ':'Código próprio da fabricante — ')+f:f,h:'Pesquise "'+c+' '+carroTermo()+'" para detalhes.'}}
 const LET='PCBU';
 const isCan=()=>{const p=proto.replace('A','');return p>='6'&&p<='9'};
 function parseDtcs(r,key){
@@ -957,7 +957,7 @@ async function readMisfire(quiet){
   }
   const prev=store.get('mis',[0,0,0,0]);
   $('cyl').innerHTML=out.map((v,i)=>`<div style="border-color:${v==null?'var(--line)':v>prev[i]+5||v>50?'var(--bad)':v>0?'var(--warn)':'var(--ok)'}"><b>${v==null?'—':v}</b><span>Cil. ${i+1}</span></div>`).join('');
-  $('cylTip').textContent=any?'Números são falhas contadas pelo módulo. Zero é o ideal. Se um cilindro sobe mais que os outros, olhe vela, cabo e bico dele.':'O módulo do seu Gol não informou a contagem por cilindro. Se ele tiver falha, aparece como código P0301 a P0304 na lista acima.';
+  $('cylTip').textContent=any?'Números são falhas contadas pelo módulo. Zero é o ideal. Se um cilindro sobe mais que os outros, olhe vela, cabo e bico dele.':'O módulo do seu carro não informou a contagem por cilindro. Se ele tiver falha, aparece como código P0301 a P0304 na lista acima.';
   if(any){for(let i=0;i<4;i++)if(out[i]!=null&&out[i]>prev[i]+5&&quiet)alerta('cyl'+i,`Falha de queima no cilindro ${i+1}.`,'b',5);store.set('mis',out.map(v=>v||0))}
   return{any,out};
 }
@@ -1011,7 +1011,7 @@ $('bCheck').onclick=async()=>{
     if(st){const np=st.rows.filter(r=>r[1]==='w').map(r=>r[0]);add(np.length?'w':'ok',np.length?'Monitores não prontos: '+np.join(', '):'Todos os monitores prontos',np.length?'Normal se a bateria foi desligada ou as falhas foram apagadas há pouco. Rode alguns dias na cidade e na estrada.':'')}
     await readInfo();
     setHealth(rep,codes);
-    lastReport='Check-up Gol — '+new Date().toLocaleString('pt-BR')+'\n'+rep.map(([c,t,h])=>'- '+t+(h?' ('+h+')':'')).join('\n')+'\nCódigos: '+(codes.map(x=>x[0]+' '+x[1]).join(', ')||'nenhum');
+    lastReport='Check-up '+(carroTermo()||'do carro')+' — '+new Date().toLocaleString('pt-BR')+'\n'+rep.map(([c,t,h])=>'- '+t+(h?' ('+h+')':'')).join('\n')+'\nCódigos: '+(codes.map(x=>x[0]+' '+x[1]).join(', ')||'nenhum');
     if($('voz').checked){const bad=rep.filter(r=>r[0]==='b').length,w=rep.filter(r=>r[0]==='w').length;alerta('chk',bad?`Check-up pronto. ${bad} problema(s) e ${w} ponto(s) de atenção.`:w?`Check-up pronto. Nenhum problema grave, ${w} ponto(s) de atenção.`:'Check-up pronto. Tudo certo com o carro.',bad?'b':'w',0)}
   }catch(e){log('Check-up: '+e.message);add('b','O check-up parou no meio','Tente de novo. Se repetir, veja o registro técnico em Ajustes.')}
   B.disabled=false;B.textContent='Fazer check-up completo';
@@ -1217,11 +1217,11 @@ const V=(k,d=0)=>val[k]!=null?fmt(val[k],d):null;
 function kmlTxt(){const a=trip.L>0.2?trip.km/trip.L:null,g=tot.L>0.5?tot.km/tot.L:null;return{a,g}}
 const GLOSS=[
  [['sonda','lambda','o2'],'A sonda lambda fica no escapamento e diz ao módulo se a mistura está rica ou pobre. Com o motor quente ela deve ficar oscilando entre 0,1 e 0,9 V. Parada num valor só, ela pode estar gasta, e o consumo sobe.','14'],
- [['map','coletor','vacuo'],'O sensor MAP mede a pressão (vácuo) dentro do coletor de admissão. É com ele que o módulo do Gol calcula quanto ar entra no motor. Na marcha lenta o normal é uns 30 a 40 kPa.','0B'],
+ [['map','coletor','vacuo'],'O sensor MAP mede a pressão (vácuo) dentro do coletor de admissão. É com ele que o módulo do motor calcula quanto ar entra no motor. Na marcha lenta o normal é uns 30 a 40 kPa.','0B'],
  [['borboleta','tps','acelerador'],'O TPS mostra quanto a borboleta do acelerador está aberta. Pé fora, deve ficar perto de 0%. Se ficar alto na lenta, pode ser cabo preso ou sensor desregulado.','11'],
  [['correcao','trim','stft','ltft'],'As correções de combustível mostram quanto o módulo está ajustando a mistura. Perto de zero é o ideal. Muito positivo é mistura pobre (entrada de ar, bomba fraca, bico sujo). Muito negativo é mistura rica (bico pingando, sonda ruim).','07'],
  [['avanco','ignicao','ponto'],'O avanço de ignição é o momento em que a vela solta a faísca. O módulo atrasa quando percebe batida de pino. Valores baixos o tempo todo podem indicar combustível ruim ou sensor de detonação.','0E'],
- [['marcha lenta','lenta'],'A marcha lenta do Gol 1.0 quente fica por volta de 800 a 950 RPM. Se oscilar muito, pode ser corpo de borboleta sujo ou entrada de ar.','0C'],
+ [['marcha lenta','lenta'],'A marcha lenta de um motor 1.0 quente costuma ficar por volta de 800 a 950 RPM.'+(veicAtual()?'':' Confira o valor do seu carro no manual.')+' Se oscilar muito, pode ser corpo de borboleta sujo ou entrada de ar.','0C'],
  [['monitor','prontos','pronto'],'Os monitores são autotestes que o módulo faz. "Não pronto" é normal logo depois de apagar falhas ou desligar a bateria; depois de alguns dias rodando eles ficam prontos.',null],
  [['obd','adaptador','elm'],'O adaptador OBD2 fica na tomada de diagnóstico, embaixo do painel, e conversa com o módulo de injeção. O app fala com ele pelo Bluetooth.',null]
 ];
@@ -1230,7 +1230,7 @@ function responder(raw){
   const code=raw.toUpperCase().match(/\b([PCBU][0-9][0-9A-F]{3})\b/);
   if(code){const i=dtcInfo(code[1]),cp=compOf(code[1]);return`${code[1]}: ${i.d}.${i.h?'\n'+i.h:''}${cp?`\n\nA peça: ${cp.n}. ${cp.o}\nSintomas comuns: ${cp.s}\nO que fazer: ${cp.f}`:''}\n\nNo Diagnóstico tem os botões para pesquisar e ver vídeos desse código.`}
   if(has(q,'quanto custa','preco d','valor d','onde compro','onde comprar','mais barato')){const nm=raw.replace(/^(quanto custa|qual o pre[çc]o d[aoe]s?|valor d[aoe]s?|onde compro|onde comprar|mais barato)\s*/i,'').replace(/\?/g,'').trim()||'óleo do motor';setTimeout(()=>abrePreco(nm),400);return`Vou abrir a pesquisa de preço de "${termoPeca(nm)}". Primeiro no Google, e também dá para ver no Mercado Livre e nas autopeças perto. Se achar um bom preço, anote: eu guardo a loja e a data.`}
-  if(has(q,'oi','ola','bom dia','boa tarde','boa noite','e ai')&&q.length<20)return'Oi, Sr. Saulo! Sou o assistente do Gol. Posso falar do consumo, tanque, temperatura, bateria, falhas, sensores e manutenção. Pergunte, ou toque numa das sugestões.';
+  if(has(q,'oi','ola','bom dia','boa tarde','boa noite','e ai')&&q.length<20)return'Oi! Sou o assistente do seu carro. Posso falar do consumo, tanque, temperatura, bateria, falhas, sensores e manutenção. Pergunte, ou toque numa das sugestões.';
   if(has(q,'como esta','como ta','tudo bem com','resumo','situacao','saude','estado do carro','check')){
     if(!carOn)r.push(running?'O adaptador está ligado, mas o carro ainda não respondeu. Ligue a ignição.':'Não estou conectado ao carro agora. O que sei vem da última vez.');
     const h=store.get('saude',null);if(h)r.push(`Nota de saúde: ${h.sc} de 100 (check-up de ${h.d}).`);
@@ -1249,7 +1249,7 @@ function responder(raw){
     const dicas=[];if(trip.s>300&&trip.idle/trip.s>0.25)dicas.push('muito tempo parado com o motor ligado');if(trip.s>300&&trip.hi/trip.s>0.08)dicas.push('rotação alta (acima de 3.500) por bastante tempo');if(trip.acc>3)dicas.push(trip.acc+' arrancadas bruscas');
     if(((val['06']||0)+(val['07']||0))>12)dicas.push('mistura puxando pobre, o que pode indicar entrada de ar ou bomba fraca');
     if(dicas.length)r.push('O que está pesando: '+dicas.join('; ')+'.');
-    r.push('Dica: com ar-condicionado no anda e para, um Gol 1.0 faz uns 7 a 9 km/l. Trocar de marcha antes de 2.500 RPM ajuda bastante.');
+    r.push('Dica: com ar-condicionado no anda e para, um carro 1.0 faz uns 7 a 9 km/l. Trocar de marcha antes de 2.500 RPM ajuda bastante.');
     return r.join('\n');
   }
   if(has(q,'tanque','autonomia','gasolina','etanol','combustivel','quanto anda','da pra chegar','chega','reserva')){
@@ -1258,7 +1258,7 @@ function responder(raw){
   }
   if(has(q,'temperatura','esquent','quente','frio','ventoinha','agua do radiador')){
     if(val['05']==null)return'Não tenho a temperatura agora. Conecte ao carro com o motor ligado.';
-    const t=val['05'];return`O motor está a ${fmt(t)} °C. ${t<70?'Ainda esquentando; evite acelerar forte até passar de 80 °C.':t<=102?'Normal: o Gol trabalha entre 85 e 100 °C, e a ventoinha liga perto de 100.':'Alta! Se passar de '+num('tMax')+' °C, pare com segurança e veja a água e a ventoinha.'}`;
+    const t=val['05'];return`O motor está a ${fmt(t)} °C. ${t<70?'Ainda esquentando; evite acelerar forte até passar de 80 °C.':t<=102?'Normal: o motor trabalha entre 85 e 100 °C, e a ventoinha liga perto de 100.':'Alta! Se passar de '+num('tMax')+' °C, pare com segurança e veja a água e a ventoinha.'}`;
   }
   if(has(q,'bateria','alternador','carga','tensao','volt')){
     const b=val.bat??val['42'];if(b==null)return'Não tenho a tensão agora. Conecte ao carro. Na aba Mais tem o teste da bateria na partida.';
@@ -1299,7 +1299,7 @@ function responder(raw){
   for(const[w,txt,pid]of GLOSS)if(has(q,...w))return txt+(pid&&val[pid]!=null?`\nAgora: ${fmt(val[pid],PIDS[pid].u==='V'?2:1)} ${PIDS[pid].u}.`:'');
   if(has(q,'conectar','bluetooth','nao conecta','reconect'))return'Toque no círculo de conexão lá em cima. Na primeira vez escolha o adaptador na janela do Chrome; depois ele conecta sozinho, e reconecta quando você desliga e liga o carro.';
   if(has(q,'voz','calar','silencio','barulho','falando'))return'O botão do alto-falante, no topo, liga e desliga a voz. Cada aviso fala no máximo 10 vezes, com cada vez mais espaço entre elas, e para de vez quando você toca em "Entendi".';
-  if(has(q,'ajuda','o que voce faz','o que sabe','pode fazer'))return'Eu respondo com os dados do seu Gol: consumo, tanque e autonomia, temperatura, bateria, falhas e códigos (ex.: "o que é P0302"), cilindros, sensores (sonda, MAP, borboleta, correções), manutenção, custos, viagem e desempenho.';
+  if(has(q,'ajuda','o que voce faz','o que sabe','pode fazer'))return'Eu respondo com os dados do seu carro: consumo, tanque e autonomia, temperatura, bateria, falhas e códigos (ex.: "o que é P0302"), cilindros, sensores (sonda, MAP, borboleta, correções), manutenção, custos, viagem e desempenho.';
   return'Ainda não sei responder isso. Tente perguntar sobre consumo, tanque, temperatura, bateria, falhas, um código como P0171, sensores ou manutenção.';
 }
 const SUG=['Como está o carro?','Consumo','Quanto tem no tanque?','Qual óleo usar?','Tem falha?','Próximas manutenções','Temperatura','Bateria'];
@@ -1307,7 +1307,7 @@ function ajAdd(t,me){const d=document.createElement('div');d.className='msg '+(m
 function ajAsk(t){t=t.trim();if(!t)return;ajAdd(t,true);$('ajIn').value='';const r=responder(t);setTimeout(()=>{ajAdd(r);if(vozOn())speak(r.replace(/•/g,''))},250)}
 $('ajChips').innerHTML=SUG.map(s=>`<button>${s}</button>`).join('');
 $('ajChips').querySelectorAll('button').forEach(b=>b.onclick=()=>ajAsk(b.textContent));
-$('fabAj').onclick=()=>{$('aj').classList.add('on');if(!$('ajMsgs').children.length)ajAdd('Oi, Sr. Saulo! Sou o assistente do Gol. Pergunte qualquer coisa sobre o carro, ou toque numa sugestão.')};
+$('fabAj').onclick=()=>{$('aj').classList.add('on');if(!$('ajMsgs').children.length)ajAdd('Oi! Sou o assistente do seu carro. Pergunte qualquer coisa sobre o carro, ou toque numa sugestão.')};
 $('ajClose').onclick=()=>{$('aj').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}};$('aj').onclick=e=>{if(e.target.id==='aj')$('ajClose').onclick()};
 $('ajSend').onclick=()=>ajAsk($('ajIn').value);$('ajIn').onkeydown=e=>{if(e.key==='Enter')ajAsk($('ajIn').value)};
 {const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1316,7 +1316,7 @@ $('ajSend').onclick=()=>ajAsk($('ajIn').value);$('ajIn').onkeydown=e=>{if(e.key=
 
 // ---------- Códigos explicados ----------
 function showDtcs(codes){
-  $('dtc').innerHTML=codes.length?codes.map(([c,tp])=>{const i=dtcInfo(c),cp=compOf(c),q=encodeURIComponent(c+' Gol G4 1.0');
+  $('dtc').innerHTML=codes.length?codes.map(([c,tp])=>{const i=dtcInfo(c),cp=compOf(c),q=encodeURIComponent(c+' '+carroTermo());
     return`<div class="it"><span class="dot ${tp==='Pendente'?'w':'b'}"></span><div style="flex:1"><b>${esc(c)}</b> <span class="tip">(${tp})</span><br>${esc(i.d)}${i.h?`<div class="tip">${esc(i.h)}</div>`:''}
     ${cp?`<details style="margin-top:6px"><summary class="tip" style="cursor:pointer;color:var(--acc)">O que é essa peça</summary><div class="tip" style="margin-top:6px"><b style="color:var(--ink)">${esc(cp.n)}</b><br>${esc(cp.o)}<br><b>Sintomas:</b> ${esc(cp.s)}<br><b>O que fazer:</b> ${esc(cp.f)}<br><button class="mini" data-preco="${esc(cp.n)}">Ver preço da peça</button></div></details>`:''}
     <div class="row" style="margin:8px 0 0"><a class="lk" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Pesquisar o código</a><a class="lk" href="https://www.youtube.com/results?search_query=${encodeURIComponent(c+' gol como resolver')}" target="_blank" rel="noopener">Ver vídeos</a></div></div></div>`}).join(''):'<p class="note">Nenhum código de falha. Tudo limpo.</p>';
@@ -1501,7 +1501,7 @@ $('perfil').onchange=()=>{store.set('perfil',$('perfil').value);aplicaPerfil()};
 aplicaPerfil();aplicaLetra();
 
 // ---------- Perfil do carro e ficha ----------
-const veicAtual=()=>VEIC[store.get('veic','gol-g4-10')]||null;
+function veicAtual(){return VEIC[store.get('veic','gol-g4-10')]||null}
 function aplicaVeic(){const v=veicAtual(),o=store.get('veicOutro',{});
   const disp=v?v.disp:parseFloat(o.disp)||0,tanque=v?v.tanque:parseFloat(o.tanque)||0;
   if(disp)$('disp').value=disp,store.set('disp',String(disp));if(tanque)$('cap').value=tanque,store.set('cap',String(tanque));
@@ -1655,12 +1655,12 @@ setTimeout(docsAlert,6000);
 // ---------- Pesquisa de preço das peças ----------
 // O app não puxa preço sozinho (as lojas não abrem isso para apps de fora).
 // Ele monta o nome certo da peça, pergunta se pode usar a internet e abre as buscas; o dono anota o que achou.
-function carroTermo(){const v=veicAtual();return v?'Gol G4 1.0':(store.get('veicOutro',{}).nome||'')}
-function termoPeca(nome){nome=nome.replace(/^(a|o|as|os|um|uma)\s+/i,'');const n=norm(nome),c=carroTermo(),v=veicAtual();
-  const T=[['oleo do motor',v?'óleo 5W40 VW 502 00 4 litros':'óleo do motor '+c],['troca de oleo',v?'óleo 5W40 VW 502 00 4 litros':'óleo do motor '+c],['filtro de oleo','filtro de óleo '+c],['oleo do cambio',v?'óleo câmbio 75W80 GL-4 2 litros':'óleo de câmbio '+c],
-   ['arrefecimento',v?'aditivo radiador G12 rosa pronto para uso':'aditivo radiador '+c],['agua e aditivo',v?'aditivo radiador G12 rosa pronto para uso':'aditivo radiador '+c],['fluido de freio','fluido de freio DOT 4'],
-   ['cabos de vela','cabo de vela '+c],['vela','vela de ignição '+c+(v?' flex':'')],['correia dentada','kit correia dentada tensor '+c+(v?' 8V':'')],['correia do alternador','correia do alternador '+c],
-   ['pastilha','pastilha de freio dianteira '+c],['bateria','bateria '+c],['pneu',v?'pneu 175/70 R13':'pneu '+c],['filtro de ar','filtro de ar '+c],['filtro de combustivel','filtro de combustível '+c],
+function carroTermo(){const v=veicAtual();return v?v.nome.replace(/^(VW|Fiat|Chevrolet|Ford|Hyundai|Renault|Toyota|Honda) /,'').replace(/ Flex$/,''):(store.get('veicOutro',{}).nome||'')}
+function termoPeca(nome){nome=nome.replace(/^(a|o|as|os|um|uma)\s+/i,'');const n=norm(nome),c=carroTermo(),v=veicAtual(),B=(k,d)=>(v&&v.busca&&v.busca[k])||d;
+  const T=[['oleo do motor',B('oleo','óleo do motor '+c)],['troca de oleo',B('oleo','óleo do motor '+c)],['filtro de oleo','filtro de óleo '+c],['oleo do cambio',B('cambio','óleo de câmbio '+c)],
+   ['arrefecimento',B('arref','aditivo radiador '+c)],['agua e aditivo',B('arref','aditivo radiador '+c)],['fluido de freio','fluido de freio DOT 4'],
+   ['cabos de vela','cabo de vela '+c],['vela','vela de ignição '+c],['correia dentada','kit correia dentada tensor '+c],['correia do alternador','correia do alternador '+c],
+   ['pastilha','pastilha de freio dianteira '+c],['bateria','bateria '+c],['pneu',B('pneu','pneu '+c)],['filtro de ar','filtro de ar '+c],['filtro de combustivel','filtro de combustível '+c],
    ['filtro de cabine','filtro de cabine ar condicionado '+c],['embreagem','kit embreagem '+c],['limpeza de bicos','limpeza de bicos injetores'],['alinhamento','alinhamento e balanceamento']];
   for(const[k,t]of T)if(n.includes(k))return t;
   return nome.split(' (')[0].replace(/^(Troca de |Revisão geral do )/,'')+' '+c}
