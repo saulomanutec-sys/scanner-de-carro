@@ -225,6 +225,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0}.leg i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
 </style>
 <section class="tab" id="t-ajustes">
+  <div class="card" id="outroCard"><b>Testar em outro carro</b><p class="note" style="margin:6px 0 10px">Ligue o adaptador em outro carro para ver os dados dele. O app começa do zero, lê o carro e guarda tudo separado. Os dados do seu carro não mudam.</p><a class="pri" href="./?outro=1" style="display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;background:var(--acc);color:#14100c;font-weight:700">Abrir teste em outro carro</a></div>
   <details class="card"><summary>Jeito de usar<span>simples ou completo, tamanho da letra</span></summary>
     <label for="perfil">Perfil</label>
     <select id="perfil"><option value="completo">Completo: todas as ferramentas</option><option value="simples">Simples: só o principal, explicado fácil</option></select>
@@ -370,6 +371,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
   <p class="note" id="btStatus">desconectado</p>
   <div id="btList"></div>
   <div class="row"><button class="pri" id="bCon">Conectar</button><button id="bBtPair">Parear adaptador novo</button></div>
+  <a class="lk" href="./?outro=1" style="width:100%;justify-content:center;min-height:46px;margin-bottom:8px">Testar em outro carro (dados separados)</a>
   <a class="lk" href="./?demo=1" style="width:100%;justify-content:center;min-height:46px;margin-bottom:8px">Ver demonstração com um carro simulado</a>
   <label class="chk"><input type="checkbox" id="autoCon" checked> Conectar sozinho ao abrir e reconectar quando o carro desligar e ligar</label>
   <p class="note">Na primeira vez, o Chrome mostra uma janela própria dele para você escolher o adaptador. Isso é segurança do Chrome e só aparece uma vez. Depois o app lembra do adaptador e conecta sozinho.</p>
@@ -479,7 +481,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
 .passo li::before{content:counter(p);flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#14100c;font-weight:800;display:grid;place-items:center}
 </style>
 <div id="onb">
-  <div class="onbtop"><b style="font-size:15px;color:var(--mute)">Primeiros passos</b><div class="dots" id="onbDots"></div></div>
+  <div class="onbtop"><b style="font-size:15px;color:var(--mute)" id="onbTit">Primeiros passos</b><div class="dots" id="onbDots"></div></div>
   <div id="onbBody"></div>
   <div class="onbnav"><button id="onbBack">Voltar</button><button class="pri" id="onbNext">Próximo</button></div>
 </div>
@@ -508,19 +510,19 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
 
 <script>
 // ---------- Banco de dados do app (IndexedDB, dentro do celular) ----------
-const DEMO=/[?&]demo/.test(location.search);
+const DEMO=/[?&]demo/.test(location.search);const OUTRO=!DEMO&&/[?&]outro/.test(location.search);
 const DB=(()=>{
   const mem=new Map(),pend=new Map();let db=null,timer=null;
-  const open=()=>new Promise((res,rej)=>{const r=indexedDB.open(DEMO?'golBordoDemo':'golBordo',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  const open=()=>new Promise((res,rej)=>{const r=indexedDB.open(DEMO?'golBordoDemo':OUTRO?'golBordoOutro':'golBordo',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
   async function load(){
     try{db=await open();await new Promise((res,rej)=>{const tx=db.transaction('kv'),os=tx.objectStore('kv');const rk=os.getAllKeys(),rv=os.getAll();tx.oncomplete=()=>{rk.result.forEach((k,i)=>mem.set(k,rv.result[i]));res()};tx.onerror=()=>rej(tx.error)})}catch(e){db=null}
-    if(!mem.size&&!DEMO){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('gol_')){mem.set(k.slice(4),JSON.parse(localStorage.getItem(k)));pend.set(k.slice(4),1)}}flush()}catch(e){}}
+    if(!mem.size&&!DEMO&&!OUTRO){try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('gol_')){mem.set(k.slice(4),JSON.parse(localStorage.getItem(k)));pend.set(k.slice(4),1)}}flush()}catch(e){}}
     try{await navigator.storage?.persist?.()}catch(e){}
   }
   function flush(){timer=null;if(!db||!pend.size)return;const keys=[...pend.keys()];pend.clear();try{const tx=db.transaction('kv','readwrite'),os=tx.objectStore('kv');for(const k of keys){mem.has(k)?os.put(mem.get(k),k):os.delete(k)}}catch(e){}}
   return{load,flush,
     get(k,d){return mem.has(k)?structuredClone(mem.get(k)):d},
-    set(k,v){mem.set(k,v);pend.set(k,1);if(!db&&!DEMO){try{localStorage.setItem('gol_'+k,JSON.stringify(v))}catch(e){}}else if(!timer)timer=setTimeout(flush,800)},
+    set(k,v){mem.set(k,v);pend.set(k,1);if(!db&&!DEMO&&!OUTRO){try{localStorage.setItem('gol_'+k,JSON.stringify(v))}catch(e){}}else if(!timer)timer=setTimeout(flush,800)},
     all(){return Object.fromEntries(mem)},
     async replaceAll(o){mem.clear();for(const[k,v]of Object.entries(o)){mem.set(k,v);pend.set(k,1)}if(db){await new Promise(r=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').clear();tx.oncomplete=r;tx.onerror=r})}flush()}};
 })();
@@ -578,7 +580,7 @@ function demoIO(){
 }
 
 const store={get:(k,d)=>DB.get(k,d),set:(k,v)=>DB.set(k,v)};
-if(DEMO)demoSeed();
+if(DEMO)demoSeed();if(OUTRO&&!store.get('veic',null))store.set('veic','outro');
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SPP='00001101-0000-1000-8000-00805f9b34fb';
@@ -1696,6 +1698,10 @@ if(DEMO&&navigator.geolocation){let id=0,pos=0;const R=DEMO_ROTA;
   navigator.geolocation.clearWatch=()=>{id++}}
 
 setSt('desconectado','');
+if(OUTRO){aplicaVeic();$('onbTit').textContent='Teste em outro carro (dados separados)';$('onbTit').style.color='#ffb84d';$('outroCard').style.display='none';
+  document.body.insertAdjacentHTML('afterbegin','<div id="outroBar" style="background:#ffb84d;color:#1a1206;font-weight:700;font-size:14px;padding:8px 14px;display:flex;align-items:center;gap:12px"><span style="flex:1">Teste em outro carro: dados separados do seu</span><a href="#" id="outroReset" style="color:#1a1206">Recomeçar</a><a href="./" style="color:#1a1206">Sair</a></div>');
+  $('outroReset').onclick=e=>{e.preventDefault();if(!confirmaReset())return;const r=indexedDB.deleteDatabase('golBordoOutro');r.onsuccess=r.onerror=r.onblocked=()=>location.replace('./?outro=1')}}
+function confirmaReset(){return window.confirm('Apagar os dados deste teste e começar de novo com outro carro?')}
 if(DEMO){document.body.insertAdjacentHTML('afterbegin','<div id="demoBar" style="background:#4db8ff;color:#06121c;font-weight:700;font-size:14px;padding:8px 14px;display:flex;align-items:center;gap:10px"><span style="flex:1">Modo demonstração: carro simulado, dados de exemplo</span><a href="./" style="color:#06121c">Sair</a></div>');startSession(demoIO(),'Carro de demonstração')}
 else if(autoCon())tryAuto();else showBt();
 
