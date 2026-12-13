@@ -1,9 +1,9 @@
 // Perfis de veículo. O app começa pelo Gol G4 e cresce: cada modelo novo entra aqui com a ficha do manual.
 // Quando o carro não está na lista, o dono preenche a ficha com os dados do manual dele.
 window.MARCAS={
- oleo:'Volkswagen Maxi Performance (original), Shell Helix, Mobil, Castrol, Petronas Syntium. Sempre com "VW 502 00" escrito no rótulo.',
+ oleo:'Shell Helix, Mobil, Castrol, Petronas Selenia/Syntium, Lubrax. Sempre com a norma do manual escrita no rótulo.',
  cambio:'Volkswagen original, Petronas Tutela, TotalEnergies Traxium, Motul.',
- arref:'Volkswagen G12 original, Paraflu, Delphi. Use a mesma cor que já está no reservatório.',
+ arref:'Paraflu, Delphi, Repsol, ou o original da marca. Use a mesma cor que já está no reservatório.',
  freio:'Bosch, Varga TRW, Volkswagen original.',
  filtros:'Tecfil, Mann, Mahle, Fram, Wega.',
  velas:'NGK, Bosch.',
@@ -13,7 +13,8 @@ window.MARCAS={
  correia:'Continental (Contitech), Gates, Dayco.'
 };
 window.VEIC={
- 'gol-g4-10':{nome:'VW Gol G4 1.0 Flex',anos:'2008 a 2014',motor:'1.0 8V EA111 Total Flex',disp:0.999,tanque:55,comb:'Flex (gasolina e etanol)',
+ 'gol-g4-10':{nome:'VW Gol G4 1.0 Flex',anos:'2008 a 2014',motor:'1.0 8V EA111 Total Flex',disp:0.999,tanque:55,comb:'Flex (gasolina e etanol)',fab:'Volkswagen',
+  marcas:{oleo:'Volkswagen Maxi Performance (original), Shell Helix, Mobil, Castrol, Petronas Syntium. Sempre com "VW 502 00" escrito no rótulo.',arref:'Volkswagen G12 original, Paraflu, Delphi. Use a mesma cor que já está no reservatório.',freio:'Bosch, Varga TRW, Volkswagen original.'},
   ficha:[
    ['Óleo do motor','SAE 5W-40 sintético, norma VW 502 00. Compre 4 litros com o filtro (sobra um pouco para completar). Confira na vareta: entre o mínimo e o máximo.','oleo',
     'É normal o motor gastar um pouco de óleo: o manual da Volkswagen considera normal até meio litro a cada 1.000 km nesse motor. Por isso, confira a vareta a cada 1.000 km (ou uma vez por semana), com o carro no plano e o motor desligado há alguns minutos. Se estiver perto do mínimo, complete com o mesmo óleo 5W-40 VW 502 00, sem passar do máximo. Isso não é uma manutenção, é só completar. Se baixar mais que isso, ou se pingar no chão, procure um mecânico.\nNão use 15W-40 mineral nesse motor: ele forma borra. A borra que aparece na vareta e na tampa costuma vir de óleo fora da norma ou de troca atrasada.'],
@@ -28,6 +29,22 @@ window.VEIC={
    ['Bateria','Testar uma vez por ano. Use o teste da bateria na partida, no app.','bateria'],
    ['Pneus','Medida original 175/70 R13. A calibragem certa está na etiqueta da coluna da porta ou na tampa do tanque. Calibre com os pneus frios, a cada 15 dias.','pneus'],
    ['Filtro de ar e de cabine','A cada 10 mil km, ou antes se rodar muito em estrada de terra.','filtros']
+  ]},
+ 'palio-fire-10':{nome:'Fiat Palio Fire 1.0 Flex',anos:'2004 a 2017',motor:'1.0 8V Fire / Fire Evo Flex',disp:0.999,tanque:48,comb:'Flex (gasolina e etanol)',fab:'Fiat',vin:['9BD17'],
+  marcas:{oleo:'Petronas Selenia (original Fiat), Shell Helix, Mobil, Castrol, Lubrax.',cambio:'Petronas Tutela (original Fiat), Motul, TotalEnergies.',arref:'Paraflu (original Fiat), Repsol, Delphi. Use a mesma cor que já está no reservatório.',freio:'Bosch, Varga TRW, Tutela.'},
+  ficha:[
+   ['Óleo do motor','SAE 5W-30 (motor Fire). Compre 3 litros com o filtro. Carros mais antigos podem pedir outro óleo: confira o manual ou a etiqueta da última troca.','oleo',
+    'Confira a vareta a cada 1.000 km, com o carro no plano e o motor desligado há alguns minutos. Se estiver perto do mínimo, complete com o mesmo óleo, sem passar do máximo.'],
+   ['Filtro de óleo','Trocar junto com o óleo, toda vez.','filtros'],
+   ['Óleo do câmbio','Câmbio manual C513. Use o óleo de câmbio que o manual pede (Fiat usa a linha Tutela). Confirme a quantidade na oficina.','cambio'],
+   ['Líquido de arrefecimento','Aditivo Paraflu misturado com água, ou o pronto para uso. Complete só com o motor frio, até a marca do reservatório.','arref'],
+   ['Fluido de freio','DOT 4. Trocar a cada 2 anos, porque ele absorve umidade.','freio'],
+   ['Velas','Peça a vela certa para o motor 1.0 8V Fire Flex na tabela da NGK ou da Bosch.','velas'],
+   ['Correia dentada','Trocar a correia e o tensor juntos, no prazo do manual. Se quebrar, o estrago no motor é grande.','correia'],
+   ['Pastilhas de freio','Conferir a cada 10 mil km.','pastilhas'],
+   ['Bateria','Testar uma vez por ano. Use o teste da bateria na partida, no app.','bateria'],
+   ['Pneus','Medida comum 165/70 R13 (versões Fire e Economy) ou 175/65 R14 (Attractive). Confira a medida no pneu. A calibragem certa está na etiqueta da porta ou no manual.','pneus'],
+   ['Filtro de ar e de cabine','A cada 10 mil km, ou antes se rodar muito em estrada de terra.','filtros']
   ]}
 };
 // Identificação pelo chassi (VIN): fabricante pelas 3 primeiras letras e ano-modelo pela 10ª
@@ -37,3 +54,7 @@ window.vinInfo=function(vin){
   const c=vin[9];let ano=null;const i='ABCDEFGHJKLMNPRSTVWXY'.indexOf(c);if(i>=0)ano=2010+i;else if(/[1-9]/.test(c))ano=2000+ +c;
   return{fab:window.WMI[vin.slice(0,3)]||'fabricante não identificado ('+vin.slice(0,3)+')',ano,vw:vin.startsWith('9BW')||vin.startsWith('8AW')||vin.startsWith('WVW')};
 };
+
+// Acha o modelo pelo chassi. Volta a chave do modelo ou null.
+window.idVeic=function(vin){if(!vin)return null;for(const [k,v] of Object.entries(window.VEIC))if((v.vin||[]).some(p=>vin.startsWith(p)))return k;return null};
+window.marcaDe=function(v,k){return (v&&v.marcas&&v.marcas[k])||window.MARCAS[k]||''};

@@ -766,7 +766,7 @@ async function carHandshake(){
   if(/^[68]$/.test(proto))await send('ATSH7E0',1500);else if(/^[79]$/.test(proto))await send('ATSHDA10F1',1500);
   sup=await scanSupported('01','41');log('Sensores que o carro libera: '+[...sup].join(' '));
   hideUnsupported();carOn=true;hsN=0;setSt('conectado ao carro','on');alerta('okcar','Conectado ao carro.');
-  readStatus();setTimeout(maintAlert,4000);return true;
+  readStatus();setTimeout(maintAlert,4000);setTimeout(identifica,2500);return true;
 }
 function lost(){
   if(!running&&!connecting)return;
@@ -1273,9 +1273,9 @@ function responder(raw){
     return(pc.length?'Códigos de falha de queima: '+pc.map(x=>x[0]).join(', ')+'.\n':'')+(m&&m.some(x=>x>0)?'Contagem por cilindro: '+m.map((x,i)=>`cil. ${i+1}: ${x}`).join(', ')+'.\n':'')+'Se um cilindro falha, troque a vela ou o cabo dele de lugar com outro: se a falha mudar de cilindro, achou a peça ruim. Se não mudar, pode ser o bico.';
   }
   if(has(q,'qual oleo','oleo certo','que oleo','oleo do motor','oleo usar','oleo do cambio','oleo da caixa','marca','fluido de freio','aditivo','qual pneu','calibr','qual vela')){
-    const v=veicAtual();if(!v)return'Seu carro ainda não tem ficha pronta no app. Veja o manual e anote na Ficha do carro, em Manutenção e Revisão. Marcas boas de óleo: '+MARCAS.oleo;
+    const v=veicAtual();if(!v)return'Seu carro ainda não tem ficha pronta no app. Veja o manual e anote na Ficha do carro, em Manutenção e Revisão. Marcas boas de óleo: '+marcaDe(null,'oleo');
     const pick=has(q,'cambio','caixa')?'Óleo do câmbio':has(q,'freio')?'Fluido de freio':has(q,'aditivo','radiador')?'Líquido de arrefecimento':has(q,'pneu','calibr')?'Pneus':has(q,'vela')?'Velas':'Óleo do motor';
-    const it=v.ficha.find(x=>x[0]===pick)||v.ficha[0];return`${it[0]} do ${v.nome}: ${it[1]}${it[3]?'\n'+it[3]:''}${it[2]&&MARCAS[it[2]]?'\nMarcas boas: '+MARCAS[it[2]]:''}`}
+    const it=v.ficha.find(x=>x[0]===pick)||v.ficha[0];return`${it[0]} do ${v.nome}: ${it[1]}${it[3]?'\n'+it[3]:''}${it[2]&&marcaDe(v,it[2])?'\nMarcas boas: '+marcaDe(v,it[2]):''}`}
   for(const I of ITENS){const nm=norm(I[1]).split(' ')[0+(I[0]==='oleo'?3:0)]||'';if(has(q,I[0]==='oleo'?'oleo':I[0]==='correia'?'correia dentada':I[0]==='velas'?'vela':I[0]==='freio'?'fluido de freio':I[0]==='alinh'?'alinhamento':I[0]==='pneus'?'pneu':I[0]==='bat'?'xxxx':I[0]==='rev'?'revisao':I[0]==='ar'?'filtro de ar':I[0]==='comb'?'filtro de combustivel':'xxxx')){const st=itemStatus(I);return`${I[1]}: ${st.txt}. Intervalo: a cada ${I[2]?fmt(I[2])+' km':''}${I[2]&&I[3]?' ou ':''}${I[3]?I[3]+' meses':''}.`}}
   if(has(q,'manutenc','troca','vencendo','vencid','lembrete')){
     const ls=ITENS.map(I=>[I,itemStatus(I)]).filter(([I,s])=>s.pct!=null).sort((x,y)=>y[1].pct-x[1].pct).slice(0,4);
@@ -1509,9 +1509,10 @@ function aplicaVeic(){const v=veicAtual(),o=store.get('veicOutro',{});
 function showFicha(){
   const v=veicAtual(),f=store.get('ficha',null),o=store.get('veicOutro',{});
   const vi=f?.vin?vinInfo(f.vin):null;
-  $('fichaTop').innerHTML=`<div class="g" style="margin-bottom:10px"><div class="n" style="font-size:19px;white-space:normal">${esc(v?v.nome:(o.nome||'Carro não identificado'))}</div><div class="mm">${esc(v?`${v.motor} · ${v.comb} · tanque de ${v.tanque} L`:`${o.disp?o.disp+' L · ':''}${o.tanque?'tanque de '+o.tanque+' L':''}`)}${f?`<br>Chassi: ${esc(f.vin||'o módulo não informa')}${vi?` · ${esc(vi.fab)}${vi.ano?' · ano-modelo '+vi.ano:''}`:''}<br>Lido do carro em ${esc(f.quando)}: ${f.sens} sensores, protocolo ${esc(f.proto||'--')}`:''}</div></div>`;
-  if(v){$('ficha').innerHTML=v.ficha.map(([t,txt,mk,obs])=>`<div><b>${esc(t)}</b><div class="tip" style="color:var(--ink)">${esc(txt)}</div>${obs?`<div class="tip" style="white-space:pre-line">${esc(obs)}</div>`:''}${mk&&MARCAS[mk]?`<div class="tip"><b>Marcas boas:</b> ${esc(MARCAS[mk])}</div>`:''}<button class="mini" data-preco="${esc(t)}">Ver preço</button></div>`).join('')}
-  else{$('ficha').innerHTML=`<p class="note">Este modelo ainda não tem ficha pronta no app. Anote abaixo o que diz o manual do seu carro, e o app guarda para você.</p>`+[['oleo','Óleo do motor (viscosidade, norma e litros)'],['cambio','Óleo do câmbio'],['arref','Líquido de arrefecimento'],['freio','Fluido de freio'],['pneus','Calibragem dos pneus'],['velas','Velas']].map(([k,l])=>`<label>${l}</label><input data-fic="${k}" value="${esc(o[k]||'')}"><div class="tip"><b>Marcas boas:</b> ${esc(MARCAS[k==='oleo'?'oleo':k]||'').replace(/ Sempre com.*$/,'')}</div>`).join('');
+  $('fichaTop').innerHTML=`<div class="g" style="margin-bottom:10px"><div class="n" style="font-size:19px;white-space:normal">${esc(v?v.nome:(o.nome||'Carro não identificado'))}</div><div class="mm">${esc(v?`${v.motor} · ${v.comb} · tanque de ${v.tanque} L`:`${o.disp?o.disp+' L · ':''}${o.tanque?'tanque de '+o.tanque+' L':''}`)}${f?`<br>Chassi: ${esc(f.vin||'o módulo não informa')}${vi?` · ${esc(vi.fab)}${vi.ano?' · ano-modelo '+vi.ano:''}`:''}<br>Lido do carro em ${esc(f.quando)}: ${f.sens} sensores, protocolo ${esc(f.proto||'--')}`:''}</div><label for="selVeic" style="margin-top:8px">Modelo do carro</label><select id="selVeic">${Object.entries(VEIC).map(([k,x])=>`<option value="${k}" ${store.get('veic','gol-g4-10')===k?'selected':''}>${esc(x.nome)} (${esc(x.anos)})</option>`).join('')}<option value="outro" ${store.get('veic','gol-g4-10')==='outro'?'selected':''}>Outro carro (eu preencho)</option></select></div>`;
+  $('selVeic').onchange=()=>{store.set('veic',$('selVeic').value);aplicaVeic();showFicha();showMaint()};
+  if(v){$('ficha').innerHTML=v.ficha.map(([t,txt,mk,obs])=>`<div><b>${esc(t)}</b><div class="tip" style="color:var(--ink)">${esc(txt)}</div>${obs?`<div class="tip" style="white-space:pre-line">${esc(obs)}</div>`:''}${mk&&marcaDe(v,mk)?`<div class="tip"><b>Marcas boas:</b> ${esc(marcaDe(v,mk))}</div>`:''}<button class="mini" data-preco="${esc(t)}">Ver preço</button></div>`).join('')}
+  else{$('ficha').innerHTML=`<p class="note">Este modelo ainda não tem ficha pronta no app. Anote abaixo o que diz o manual do seu carro, e o app guarda para você.</p>`+[['oleo','Óleo do motor (viscosidade, norma e litros)'],['cambio','Óleo do câmbio'],['arref','Líquido de arrefecimento'],['freio','Fluido de freio'],['pneus','Calibragem dos pneus'],['velas','Velas']].map(([k,l])=>`<label>${l}</label><input data-fic="${k}" value="${esc(o[k]||'')}"><div class="tip"><b>Marcas boas:</b> ${esc(marcaDe(null,k))}</div>`).join('');
     document.querySelectorAll('[data-fic]').forEach(i=>i.onchange=()=>{const x=store.get('veicOutro',{});x[i.dataset.fic]=i.value;store.set('veicOutro',x)})}
 }
 
@@ -1554,6 +1555,26 @@ $('guiaBody').innerHTML=GUIA.map(([t,x])=>`<details class="card"><summary>${esc(
 const abreGuia=()=>$('guia').classList.add('on');$('bAjuda').onclick=abreGuia;$('bGuia2').onclick=abreGuia;
 $('guiaClose').onclick=()=>$('guia').classList.remove('on');$('guia').onclick=e=>{if(e.target.id==='guia')$('guiaClose').onclick()};
 
+
+// ---------- Reconhece o carro pelo chassi, sozinho, a cada conexão ----------
+async function identifica(){
+  if(DEMO||!carOn)return;
+  const asc=b=>b?String.fromCharCode(...b.filter(x=>x>=32&&x<127)).trim():'';
+  let vin=asc((bytesAfter(await send('0902',5000),'4902')||[]).slice(1));vin=vin.length>=17?vin.slice(-17):'';
+  log('Chassi lido: '+(vin||'o carro não informa'));
+  const vi=vinInfo(vin),key=idVeic(vin),atual=veicAtual();
+  if(!OUTRO){
+    const meu=store.get('meuVin',null);
+    const outroFab=vi&&atual&&atual.fab&&!vi.fab.includes(atual.fab);
+    if((meu&&vin&&vin!==meu)||(!meu&&outroFab)){
+      if(await ask(`Este parece ser outro carro${vi?' ('+vi.fab.replace(/ \(.*/,'')+(vi.ano?' '+vi.ano:'')+')':''}. Abrir o teste em outro carro, para não misturar com os dados do seu?`))location.href='./?outro=1';
+      return}
+    if(!meu&&vin)store.set('meuVin',vin);return}
+  const f=Object.assign(store.get('ficha',{})||{},{vin,proto,sens:sup.size,quando:new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})});store.set('ficha',f);
+  if(key){store.set('veic',key);aplicaVeic();showFicha();showMaint();toast('Carro reconhecido: '+VEIC[key].nome+'. A ficha já está em Manutenção.',false)}
+  else{const o=store.get('veicOutro',{});if(!o.nome&&vi)o.nome=vi.fab.replace(/ \(.*/,'')+(vi.ano?' '+vi.ano:'');store.set('veicOutro',o);if(store.get('veic','outro')!=='outro'&&!vin){}else store.set('veic','outro');aplicaVeic();showFicha();
+    toast(vin?`Fabricante: ${vi.fab.replace(/ \(.*/,'')}${vi.ano?', '+vi.ano:''}. Ainda não tenho a ficha desse modelo: escolha ou preencha em Manutenção, na Ficha do carro.`:'Este carro não informa o chassi. Escolha o modelo em Manutenção, na Ficha do carro.',false)}
+}
 // ---------- Primeiros passos ----------
 let onbI=0,onbFicha=null;
 async function lerCarro(){
@@ -1569,7 +1590,7 @@ async function lerCarro(){
   if(comb==='etanol'){$('fuel').value='e';store.set('fuel','e')}
   const vi=vinInfo(onbFicha.vin);
   $('onbLer').innerHTML=`<div class="g"><b>O que o carro contou:</b><div class="tip" style="color:var(--ink)">Chassi: ${esc(onbFicha.vin||'o módulo não informa')}${vi?`<br>Fabricante: ${esc(vi.fab)}${vi.ano?`<br>Ano-modelo: ${vi.ano}`:''}`:''}<br>Sensores disponíveis: ${onbFicha.sens}<br>Monitores: ${onbFicha.mon}<br>Comunicação: protocolo ${esc(proto||'--')}${comb?`<br>Combustível: ${comb}`:''}</div></div><p class="note">O app já se ajustou: mostra só os sensores que esse carro tem.</p>`;
-  if(vi&&vi.vw&&vi.ano>=2008&&vi.ano<=2014){store.set('veic','gol-g4-10');document.querySelectorAll('[name=veic]').forEach(r=>r.checked=r.value==='gol-g4-10')}
+  const kId=idVeic(onbFicha.vin);if(kId){store.set('veic',kId);document.querySelectorAll('[name=veic]').forEach(r=>r.checked=r.value===kId)}
   $('onbLerBtn').disabled=false;
 }
 const STEPS=[
