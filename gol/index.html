@@ -180,32 +180,56 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
 .cyl b{display:block;font-size:24px}.cyl span{font-size:12px;color:var(--mute)}
 </style>
 <section class="tab" id="t-diag">
-  <div class="card">
-    <div class="health">
-      <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#262b33" stroke-width="3.5"/><circle id="hRing" cx="18" cy="18" r="15.5" fill="none" stroke="#36c977" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg><b id="hScore">--</b></div>
-      <div><b style="font-size:18px">Saúde do carro</b><div class="tip" id="hTxt">Faça o check-up com o motor ligado e quente para ver a nota.</div></div>
-    </div>
+  <style>
+  .dxHero{text-align:center;padding:18px 14px}
+  .dxHero .ring{margin:0 auto;width:132px;height:132px}.dxHero .ring b{font-size:36px}
+  #dxTit{font-size:22px;font-weight:800;margin:10px 0 2px}
+  .dxHero .mil{justify-content:center;text-align:left}
+  #bCheck{width:100%;min-height:58px;font-size:18px;border-radius:16px;margin-top:14px}
+  .steps{display:grid;gap:6px;margin-top:12px;text-align:left}
+  .steps div{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--mute)}
+  .steps div i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:12px}
+  .steps div.on{color:var(--ink)}.steps div.on i{border-color:var(--acc);border-top-color:transparent;animation:gira 1s linear infinite}
+  .steps div.ok i{background:var(--ok);border-color:var(--ok);color:#06120b}.steps div.ok i::after{content:"✓"}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  .dcard{border-radius:16px;padding:14px;background:var(--card2);border-left:5px solid var(--bad);margin-bottom:10px}
+  .dcard.w{border-left-color:var(--warn)}
+  .dcard .cod{font-size:13px;color:var(--mute)}.dcard h4{margin:2px 0 6px;font-size:17px;line-height:1.3}
+  .tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;margin:2px 6px 6px 0}
+  .tag.b{background:#3a1717;color:#ff8a8a}.tag.w{background:#3a2e12;color:#ffd27a}.tag.ok{background:#12301f;color:#7fe0a6}
+  .tudoOk{text-align:center;padding:16px 8px}.tudoOk b{display:block;font-size:19px;margin-top:6px}
+  </style>
+  <div class="card dxHero">
+    <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#262b33" stroke-width="3.5"/><circle id="hRing" cx="18" cy="18" r="15.5" fill="none" stroke="#36c977" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg><b id="hScore">--</b></div>
+    <div id="dxTit">Vamos ver como está o carro</div>
+    <div class="tip" id="hTxt">Ligue o motor, conecte e toque no botão. Leva uns 30 segundos.</div>
     <div class="mil" id="milBox">
       <svg width="36" height="27" viewBox="0 0 40 30" aria-hidden="true"><path id="milIcon" fill="#555" d="M6 8h4V5h12v3h6l4 4h4v10h-4l-4 4H12l-4-4H4V12h2z"/></svg>
       <div><b id="milTxt">Luz da injeção: ainda não lida</b><div class="tip" id="milSub">Conecte com a ignição ligada.</div></div>
     </div>
-    <div class="row"><button class="pri" id="bCheck">Fazer check-up completo</button><button class="danger" id="bClr">Apagar falhas</button></div>
-    <div class="list" id="report"></div>
+    <button class="pri" id="bCheck">Fazer diagnóstico</button>
+    <div class="steps" id="dxSteps" style="display:none"></div>
   </div>
-  <div class="card"><h3>Injeção eletrônica</h3>
-    <p class="note">Cada peça do sistema, o que ela faz e como está agora. Toque numa peça para entender.</p>
-    <div class="list" id="inj"></div></div>
-  <div class="card"><h3>Códigos de falha</h3><div class="list" id="dtc"><p class="note">Aparecem aqui depois do check-up.</p></div></div>
-  <div class="card tec"><h3>Cilindros</h3>
+  <div class="card"><h3>O que encontramos</h3>
+    <div id="dtc"><p class="note">O resultado aparece aqui depois do diagnóstico.</p></div>
+    <details id="repBox" style="margin-top:8px;display:none"><summary class="tip" style="cursor:pointer;color:var(--acc);font-size:15px" id="repSum">Ver tudo que foi verificado</summary><div class="list" id="report" style="margin-top:8px"></div></details>
+    <button class="danger" id="bClr" style="width:100%;margin-top:10px;display:none">Apagar falhas e a luz da injeção</button>
+  </div>
+  <details class="card"><summary>Peças da injeção<span>como cada uma está agora</span></summary>
+    <p class="note" style="margin-top:10px">Toque numa peça para entender o que ela faz.</p><div class="list" id="inj"></div></details>
+  <details class="card"><summary>Avisos recentes<span>o que o app já avisou</span></summary>
+    <div class="list" id="alHist" style="margin-top:10px"><p class="note">Nenhum aviso ainda.</p></div></details>
+  <details class="card"><summary>Para o mecânico<span>detalhes técnicos</span></summary>
+    <h3 style="margin-top:12px">Cilindros</h3>
     <div class="cyl" id="cyl"><div><b>—</b><span>Cil. 1</span></div><div><b>—</b><span>Cil. 2</span></div><div><b>—</b><span>Cil. 3</span></div><div><b>—</b><span>Cil. 4</span></div></div>
-    <p class="tip" id="cylTip">Contagem de falha de queima em cada cilindro, se o módulo do carro informar.</p></div>
-  <div class="card"><h3>Avisos recentes</h3><div class="list" id="alHist"><p class="note">Nenhum aviso ainda.</p></div></div>
-  <div class="card tec"><h3>Monitores (prontos e não prontos)</h3>
-    <p class="note">São os testes que o próprio módulo faz no carro. "Não pronto" é normal logo depois de apagar falhas ou desligar a bateria.</p>
-    <div class="list" id="mon"></div></div>
-  <div class="card tec"><h3>Momento da falha</h3><div class="list" id="ff"><p class="note">Como o motor estava quando a luz acendeu.</p></div></div>
-  <div class="card"><h3>Identificação do carro</h3><div class="list" id="info"></div>
-    <div class="row"><button id="bCopy">Copiar relatório</button></div></div>
+    <p class="tip" id="cylTip">Contagem de falha de queima em cada cilindro, se o módulo do carro informar.</p>
+    <h3>Monitores (prontos e não prontos)</h3>
+    <p class="note">Testes que o próprio módulo faz. "Não pronto" é normal logo depois de apagar falhas ou desligar a bateria.</p>
+    <div class="list" id="mon"></div>
+    <h3>Momento da falha</h3><div class="list" id="ff"><p class="note">Como o motor estava quando a luz acendeu.</p></div>
+    <h3>Identificação do carro</h3><div class="list" id="info"></div>
+    <div class="row"><button id="bCopy">Copiar relatório para mandar ao mecânico</button></div>
+  </details>
 </section>
 
 <!-- SENSORES -->
@@ -995,35 +1019,38 @@ function sensorCheck(){
 }
 let lastReport='';
 $('bCheck').onclick=async()=>{
-  if(!running){$('report').innerHTML='<p class="note">Conecte primeiro, com a ignição ligada. Para o check-up completo, deixe o motor ligado e quente.</p>';return}
-  const B=$('bCheck');B.disabled=true;B.textContent='Fazendo check-up…';
-  const rep=[];const add=(c,t,h)=>{rep.push([c,t,h]);$('report').innerHTML=rep.map(([c,t,h])=>`<div class="it"><span class="dot ${c}"></span><div><b>${esc(t)}</b>${h?`<div class="tip">${esc(h)}</div>`:''}</div></div>`).join('')};
+  if(!running){$('dtc').innerHTML='<p class="note">Conecte primeiro, com a ignição ligada. Para o diagnóstico completo, deixe o motor ligado e quente.</p>';return}
+  const B=$('bCheck');B.disabled=true;B.textContent='Fazendo diagnóstico…';$('bClr').style.display='none';
+  const ST=['Luz da injeção','Códigos de falha','Falha nos cilindros','Sensores do motor','Testes do módulo','Identificação'];let stI=0;
+  const stp=$('dxSteps');stp.style.display='grid';const drawSt=()=>{stp.innerHTML=ST.map((t,i)=>`<div class="${i<stI?'ok':i===stI?'on':''}"><i></i>${t}</div>`).join('')};const nx=()=>{stI++;drawSt()};drawSt();
+  $('dtc').innerHTML='';
+  const rep=[];$('repBox').style.display='block';const add=(c,t,h)=>{rep.push([c,t,h]);$('repSum').textContent='Ver tudo que foi verificado ('+rep.length+' itens)';$('report').innerHTML=rep.map(([c,t,h])=>`<div class="it"><span class="dot ${c}"></span><div><b>${esc(t)}</b>${h?`<div class="tip">${esc(h)}</div>`:''}</div></div>`).join('')};
   try{
-    const st=await readStatus();if(st)add(st.mil?'b':'ok',st.mil?'Luz da injeção acesa':'Luz da injeção apagada',st.n?st.n+' falha(s) gravada(s)':'');
+    const st=await readStatus();nx();if(st)add(st.mil?'b':'ok',st.mil?'Luz da injeção acesa':'Luz da injeção apagada',st.n?st.n+' falha(s) gravada(s)':'');
     const codes=[];
     for(const[m,k,tp]of[['03','43','Gravada'],['07','47','Pendente'],['0A','4A','Permanente']]){const r=await send(m,6000);log(m+' → '+r.replace(/\s+/g,' '));for(const c of parseDtcs(r,k))codes.push([c,tp])}
-    lastDtcs=codes;
+    lastDtcs=codes;nx();
     showDtcs(codes);
     add(codes.length?'b':'ok',codes.length?codes.length+' código(s) de falha encontrado(s)':'Nenhum código de falha','');
     if(codes.length)await readFreeze();else $('ff').innerHTML='<p class="note">Nenhum momento de falha gravado.</p>';
-    const mis=await readMisfire(false);if(mis.any){const bad=mis.out.map((v,i)=>v>0?'cil. '+(i+1)+': '+v:'').filter(Boolean);add(bad.length?'w':'ok',bad.length?'Falha de queima contada — '+bad.join(', '):'Nenhuma falha de queima nos 4 cilindros','')}
+    const mis=await readMisfire(false);nx();if(mis.any){const bad=mis.out.map((v,i)=>v>0?'cil. '+(i+1)+': '+v:'').filter(Boolean);add(bad.length?'w':'ok',bad.length?'Falha de queima contada — '+bad.join(', '):'Nenhuma falha de queima nos 4 cilindros','')}
     else add('','Contagem por cilindro não disponível neste módulo','Se houver falha, ela aparece como código P0301 a P0304.');
-    for(const s of sensorCheck())add(...s);
+    for(const s of sensorCheck())add(...s);nx();
     if(st){const np=st.rows.filter(r=>r[1]==='w').map(r=>r[0]);add(np.length?'w':'ok',np.length?'Monitores não prontos: '+np.join(', '):'Todos os monitores prontos',np.length?'Normal se a bateria foi desligada ou as falhas foram apagadas há pouco. Rode alguns dias na cidade e na estrada.':'')}
-    await readInfo();
-    setHealth(rep,codes);
+    nx();await readInfo();nx();
+    setHealth(rep,codes);if(codes.length)$('bClr').style.display='';setTimeout(()=>stp.style.display='none',1500);
     lastReport='Check-up '+(carroTermo()||'do carro')+' — '+new Date().toLocaleString('pt-BR')+'\n'+rep.map(([c,t,h])=>'- '+t+(h?' ('+h+')':'')).join('\n')+'\nCódigos: '+(codes.map(x=>x[0]+' '+x[1]).join(', ')||'nenhum');
     if($('voz').checked){const bad=rep.filter(r=>r[0]==='b').length,w=rep.filter(r=>r[0]==='w').length;alerta('chk',bad?`Check-up pronto. ${bad} problema(s) e ${w} ponto(s) de atenção.`:w?`Check-up pronto. Nenhum problema grave, ${w} ponto(s) de atenção.`:'Check-up pronto. Tudo certo com o carro.',bad?'b':'w',0)}
   }catch(e){log('Check-up: '+e.message);add('b','O check-up parou no meio','Tente de novo. Se repetir, veja o registro técnico em Ajustes.')}
-  B.disabled=false;B.textContent='Fazer check-up completo';
+  B.disabled=false;B.textContent='Fazer diagnóstico de novo';
 };
 $('bClr').onclick=async()=>{
-  if(!running){$('report').innerHTML='<p class="note">Conecte primeiro.</p>';return}
+  if(!running){$('dtc').innerHTML='<p class="note">Conecte primeiro.</p>';return}
   if(!await ask('Apagar as falhas e a luz da injeção? Faça com o motor DESLIGADO e a ignição ligada. Se o defeito continuar, a luz volta, e os monitores ficam "não prontos" por alguns dias.'))return;
   const r=await send('04',6000);log('04 → '+r);
   const ok=/44/.test(clean(r));
-  $('report').innerHTML=`<div class="it"><span class="dot ${ok?'ok':'w'}"></span><div><b>${ok?'Falhas apagadas.':'O módulo não confirmou.'}</b><div class="tip">${ok?'Faça outro check-up com o motor ligado para ver se alguma volta.':'Desligue o motor, deixe só a ignição ligada e tente de novo.'}</div></div></div>`;
-  if(ok){$('dtc').innerHTML='<p class="note">Falhas apagadas.</p>';store.set('mis',[0,0,0,0]);readStatus()}
+  $('dtc').innerHTML=`<div class="it"><span class="dot ${ok?'ok':'w'}"></span><div><b>${ok?'Falhas apagadas.':'O módulo não confirmou.'}</b><div class="tip">${ok?'Faça outro check-up com o motor ligado para ver se alguma volta.':'Desligue o motor, deixe só a ignição ligada e tente de novo.'}</div></div></div>`;
+  if(ok){$('bClr').style.display='none';store.set('mis',[0,0,0,0]);readStatus()}
 };
 $('bCopy').onclick=async()=>{if(!lastReport){$('bCopy').textContent='Faça o check-up antes';setTimeout(()=>$('bCopy').textContent='Copiar relatório',1800);return}try{await navigator.clipboard.writeText(lastReport);$('bCopy').textContent='Copiado!'}catch(e){$('bCopy').textContent='Não deu para copiar'}setTimeout(()=>$('bCopy').textContent='Copiar relatório',1800)};
 
@@ -1206,7 +1233,8 @@ function showHealth(){
   const h=store.get('saude',null);if(!h)return;
   const col=h.sc>=80?'#36c977':h.sc>=55?'#f5b72f':'#ff5252';
   $('hRing').setAttribute('stroke-dasharray',h.sc+' 100');$('hRing').setAttribute('stroke',col);$('hScore').textContent=h.sc;
-  $('hTxt').textContent=(h.sc>=80?'Carro em bom estado. ':h.sc>=55?'Tem pontos de atenção. ':'Tem problemas para resolver. ')+`${h.bad} problema(s) e ${h.w} ponto(s) de atenção no check-up de ${h.d}.`;
+  $('dxTit').textContent=h.sc>=80?'Carro em bom estado':h.sc>=55?'Tem pontos de atenção':'Tem problema para resolver';$('dxTit').style.color=col;
+  $('hTxt').textContent=`${h.bad} problema(s) e ${h.w} ponto(s) de atenção · diagnóstico de ${h.d}`;
   $('saudeN').innerHTML=h.sc+'<small> /100</small>';$('gSaude').className='g'+(h.sc>=80?'':h.sc>=55?' w':' b');
 }
 showHealth();
@@ -1316,11 +1344,20 @@ $('ajSend').onclick=()=>ajAsk($('ajIn').value);$('ajIn').onkeydown=e=>{if(e.key=
  else $('ajMic').onclick=()=>{try{const r=new SR();r.lang='pt-BR';r.interimResults=false;$('ajMic').style.color='var(--acc)';r.onresult=e=>ajAsk(e.results[0][0].transcript);r.onerror=()=>toast('Não entendi. Sem internet, o microfone do celular pode não funcionar: digite a pergunta.');r.onend=()=>$('ajMic').style.color='';r.start()}catch(e){toast('Microfone indisponível. Digite a pergunta.')}};}
 
 // ---------- Códigos explicados ----------
+function rodar(c,tp){
+  if(/^P030[0-9]/.test(c))return['b','Evite rodar','Falha de queima pode estragar o catalisador. Leve ao mecânico logo.'];
+  if(/^P0(217|118|116|117|128|125|521|520|522|523|524)/.test(c))return['b','Cuidado ao rodar','Pode ser temperatura ou pressão de óleo. Olhe o painel; se esquentar ou a luz do óleo acender, pare.'];
+  if(/^P0(5|6)/.test(c))return['w','Pode rodar com atenção','Problema elétrico ou de módulo. Resolva sem muita demora.'];
+  if(tp==='Pendente')return['w','Pode rodar','Falha que apareceu uma vez. Se repetir, vira código gravado.'];
+  return['w','Pode rodar com atenção','Não costuma ser perigoso, mas gasta mais combustível ou polui mais. Resolva na próxima ida ao mecânico.'];
+}
 function showDtcs(codes){
-  $('dtc').innerHTML=codes.length?codes.map(([c,tp])=>{const i=dtcInfo(c),cp=compOf(c),q=encodeURIComponent(c+' '+carroTermo());
-    return`<div class="it"><span class="dot ${tp==='Pendente'?'w':'b'}"></span><div style="flex:1"><b>${esc(c)}</b> <span class="tip">(${tp})</span><br>${esc(i.d)}${i.h?`<div class="tip">${esc(i.h)}</div>`:''}
-    ${cp?`<details style="margin-top:6px"><summary class="tip" style="cursor:pointer;color:var(--acc)">O que é essa peça</summary><div class="tip" style="margin-top:6px"><b style="color:var(--ink)">${esc(cp.n)}</b><br>${esc(cp.o)}<br><b>Sintomas:</b> ${esc(cp.s)}<br><b>O que fazer:</b> ${esc(cp.f)}<br><button class="mini" data-preco="${esc(cp.n)}">Ver preço da peça</button></div></details>`:''}
-    <div class="row" style="margin:8px 0 0"><a class="lk" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Pesquisar o código</a><a class="lk" href="https://www.youtube.com/results?search_query=${encodeURIComponent(c+' gol como resolver')}" target="_blank" rel="noopener">Ver vídeos</a></div></div></div>`}).join(''):'<p class="note">Nenhum código de falha. Tudo limpo.</p>';
+  if(!codes.length){$('dtc').innerHTML='<div class="tudoOk"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg><b>Nenhuma falha no motor</b><span class="tip">O módulo não tem nenhum código gravado.</span></div>';return}
+  $('dtc').innerHTML=codes.map(([c,tp])=>{const i=dtcInfo(c),cp=compOf(c),q=encodeURIComponent(c+' '+carroTermo()),[rc,rt,rh]=rodar(c,tp);
+    return`<div class="dcard ${rc}"><div class="cod">Código ${esc(c)} · ${tp==='Pendente'?'apareceu agora':tp==='Permanente'?'permanente':'gravado'}</div><h4>${esc(i.d)}</h4>
+    <span class="tag ${rc}">${rt}</span><div class="tip">${esc(rh)}</div>${i.h?`<div class="tip" style="margin-top:6px">${esc(i.h)}</div>`:''}
+    ${cp?`<details style="margin-top:8px"><summary class="tip" style="cursor:pointer;color:var(--acc)">Qual peça é e o que fazer</summary><div class="tip" style="margin-top:6px"><b style="color:var(--ink)">${esc(cp.n)}</b><br>${esc(cp.o)}<br><b>Sintomas:</b> ${esc(cp.s)}<br><b>O que fazer:</b> ${esc(cp.f)}<br><button class="mini" data-preco="${esc(cp.n)}">Ver preço da peça</button></div></details>`:''}
+    <div class="row" style="margin:10px 0 0"><a class="lk" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Pesquisar</a><a class="lk" href="https://www.youtube.com/results?search_query=${encodeURIComponent(c+' '+carroTermo()+' como resolver')}" target="_blank" rel="noopener">Ver vídeos</a></div></div>`}).join('');
 }
 // ---------- Injeção eletrônica ao vivo ----------
 const INJ={map:v=>v==null?'':`${fmt(v)} kPa`,ect:v=>v==null?'':`${fmt(v)} °C`,iat:v=>v==null?'':`${fmt(v)} °C`,tps:v=>v==null?'':`${fmt(v,1)}%`,sonda:v=>v==null?'':`${fmt(v,2)} V`};
@@ -1502,7 +1539,7 @@ $('perfil').onchange=()=>{store.set('perfil',$('perfil').value);aplicaPerfil()};
 aplicaPerfil();aplicaLetra();
 
 // ---------- Perfil do carro e ficha ----------
-function veicAtual(){return VEIC[store.get('veic','gol-g4-10')]||null}
+function veicAtual(){return VEIC[store.get('veic','')]||null}
 function aplicaVeic(){const v=veicAtual(),o=store.get('veicOutro',{});
   const disp=v?v.disp:parseFloat(o.disp)||0,tanque=v?v.tanque:parseFloat(o.tanque)||0;
   if(disp)$('disp').value=disp,store.set('disp',String(disp));if(tanque)$('cap').value=tanque,store.set('cap',String(tanque));
@@ -1510,8 +1547,10 @@ function aplicaVeic(){const v=veicAtual(),o=store.get('veicOutro',{});
 function showFicha(){
   const v=veicAtual(),f=store.get('ficha',null),o=store.get('veicOutro',{});
   const vi=f?.vin?vinInfo(f.vin):null;
-  $('fichaTop').innerHTML=`<div class="g" style="margin-bottom:10px"><div class="n" style="font-size:19px;white-space:normal">${esc(v?v.nome:(o.nome||'Carro não identificado'))}</div><div class="mm">${esc(v?`${v.motor} · ${v.comb} · tanque de ${v.tanque} L`:`${o.disp?o.disp+' L · ':''}${o.tanque?'tanque de '+o.tanque+' L':''}`)}${f?`<br>Chassi: ${esc(f.vin||'o módulo não informa')}${vi?` · ${esc(vi.fab)}${vi.ano?' · ano-modelo '+vi.ano:''}`:''}<br>Lido do carro em ${esc(f.quando)}: ${f.sens} sensores, protocolo ${esc(f.proto||'--')}`:''}</div><label for="selVeic" style="margin-top:8px">Modelo do carro</label><select id="selVeic">${Object.entries(VEIC).map(([k,x])=>`<option value="${k}" ${store.get('veic','gol-g4-10')===k?'selected':''}>${esc(x.nome)} (${esc(x.anos)})</option>`).join('')}<option value="outro" ${store.get('veic','gol-g4-10')==='outro'?'selected':''}>Outro carro (eu preencho)</option></select></div>`;
+  $('fichaTop').innerHTML=`<div class="g" style="margin-bottom:10px"><div class="n" style="font-size:19px;white-space:normal">${esc(v?v.nome:(o.nome||'Carro não identificado'))}</div><div class="mm">${esc(v?`${v.motor} · ${v.comb} · tanque de ${v.tanque} L`:`${o.disp?o.disp+' L · ':''}${o.tanque?'tanque de '+o.tanque+' L':''}`)}${f?`<br>Chassi: ${esc(f.vin||'o módulo não informa')}${vi?` · ${esc(vi.fab)}${vi.ano?' · ano-modelo '+vi.ano:''}`:''}<br>Lido do carro em ${esc(f.quando)}: ${f.sens} sensores, protocolo ${esc(f.proto||'--')}`:''}</div><label for="selVeic" style="margin-top:8px">Modelo do carro</label><select id="selVeic">${Object.entries(VEIC).map(([k,x])=>`<option value="${k}" ${store.get('veic','')===k?'selected':''}>${esc(x.nome)} (${esc(x.anos)})</option>`).join('')}<option value="outro" ${store.get('veic','')==='outro'?'selected':''}>Outro carro (eu preencho)</option></select></div>`;
   $('selVeic').onchange=()=>{store.set('veic',$('selVeic').value);aplicaVeic();showFicha();showMaint()};
+  $('fichaTop').insertAdjacentHTML('beforeend',`<button id="bFipe" style="width:100%;margin-top:8px">Meu carro não está aqui: escolher na lista de todas as marcas</button><div id="fipeBox" style="display:none;margin-top:8px"><select id="fMarca"><option value="">Carregando marcas…</option></select><select id="fModelo" style="margin-top:8px" disabled><option value="">Modelo</option></select><select id="fAno" style="margin-top:8px" disabled><option value="">Ano</option></select></div>`);
+  $('bFipe').onclick=fipeAbre;
   {const nomeBusca=(v?v.nome:(o.nome||(vi?vi.fab.replace(/ \(.*/,'')+(vi.ano?' '+vi.ano:''):'')))||'';
    $('fichaTop').insertAdjacentHTML('beforeend',`<a class="lk" id="bBuscaFicha" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent('ficha técnica '+nomeBusca+' óleo do motor capacidade manual do proprietário')}" style="width:100%;justify-content:center;min-height:46px;margin-top:8px">Buscar ficha técnica deste carro na internet</a>${!v?'<div class="tip">Dica: escreva o modelo no campo "Modelo do carro" aqui embaixo para a busca ficar certinha.</div>':''}`)}
   if(v){$('ficha').innerHTML=v.ficha.map(([t,txt,mk,obs])=>`<div><b>${esc(t)}</b><div class="tip" style="color:var(--ink)">${esc(txt)}</div>${obs?`<div class="tip" style="white-space:pre-line">${esc(obs)}</div>`:''}${mk&&marcaDe(v,mk)?`<div class="tip"><b>Marcas boas:</b> ${esc(marcaDe(v,mk))}</div>`:''}<button class="mini" data-preco="${esc(t)}">Ver preço</button></div>`).join('')}
@@ -1559,6 +1598,29 @@ const abreGuia=()=>$('guia').classList.add('on');$('bAjuda').onclick=abreGuia;$(
 $('guiaClose').onclick=()=>$('guia').classList.remove('on');$('guia').onclick=e=>{if(e.target.id==='guia')$('guiaClose').onclick()};
 
 
+
+// ---------- Lista de todos os carros do Brasil (tabela FIPE, grátis, precisa de internet) ----------
+const FIPE='https://parallelum.com.br/fipe/api/v1/carros/marcas';
+async function fipeGet(u){const r=await fetch(u);if(!r.ok)throw new Error('FIPE '+r.status);return r.json()}
+async function fipeAbre(){
+  const box=$('fipeBox');box.style.display='block';$('bFipe').style.display='none';
+  const fm=$('fMarca'),fo=$('fModelo'),fa=$('fAno');
+  try{const ms=await fipeGet(FIPE);fm.innerHTML='<option value="">Escolha a marca</option>'+ms.map(m=>`<option value="${m.codigo}">${esc(m.nome)}</option>`).join('');
+    const vi=vinInfo(store.get('ficha',{})?.vin||'');if(vi){const f=vi.fab.replace(/ \(.*/,'').toLowerCase();const hit=ms.find(m=>m.nome.toLowerCase().startsWith(f.slice(0,4)));if(hit){fm.value=hit.codigo;fm.onchange()}}}
+  catch(e){box.innerHTML='<p class="note">Não consegui abrir a lista agora (precisa de internet). Escreva o modelo no campo "Modelo do carro" abaixo.</p>';return}
+  fm.onchange=async()=>{fo.disabled=true;fa.disabled=true;fo.innerHTML='<option value="">Carregando…</option>';if(!fm.value)return;
+    try{const r=await fipeGet(FIPE+'/'+fm.value+'/modelos');fo.innerHTML='<option value="">Escolha o modelo</option>'+r.modelos.map(m=>`<option value="${m.codigo}">${esc(m.nome)}</option>`).join('');fo.disabled=false}catch(e){fo.innerHTML='<option value="">Sem internet</option>'}};
+  fo.onchange=async()=>{fa.disabled=true;fa.innerHTML='<option value="">Carregando…</option>';if(!fo.value)return;
+    try{const r=await fipeGet(FIPE+'/'+fm.value+'/modelos/'+fo.value+'/anos');fa.innerHTML='<option value="">Escolha o ano</option>'+r.map(a=>`<option value="${a.codigo}">${esc(a.nome.replace(/ Gasolina| Álcool| Flex| Diesel/,''))}</option>`).join('');fa.disabled=false}catch(e){fa.innerHTML='<option value="">Sem internet</option>'}};
+  fa.onchange=()=>{if(!fa.value)return;
+    const marca=fm.selectedOptions[0].text,modelo=fo.selectedOptions[0].text,ano=fa.selectedOptions[0].text;
+    const nome=marca+' '+modelo+' '+ano;const disp=(modelo.match(/\b(\d\.\d)\b/)||[])[1]||'';
+    const nn=norm(marca+' '+modelo),y=parseInt(ano)||0;
+    const k=Object.entries(VEIC).find(([kk,v])=>v.match&&v.match.every(w=>nn.includes(w))&&(!v.de||y>=v.de)&&(!v.ate||y<=v.ate))?.[0];
+    if(k){store.set('veic',k);toast('Achei a ficha completa: '+VEIC[k].nome,false)}
+    else{store.set('veic','outro');store.set('veicOutro',Object.assign(store.get('veicOutro',{}),{nome,disp}));toast('Carro escolhido: '+nome+'. Toque em "Buscar ficha técnica" para ver óleo e peças.',false)}
+    aplicaVeic();showFicha();showMaint()};
+}
 // ---------- Reconhece o carro pelo chassi, sozinho, a cada conexão ----------
 async function identifica(){
   if(DEMO||!carOn)return;
@@ -1572,7 +1634,9 @@ async function identifica(){
     if((meu&&vin&&vin!==meu)||(!meu&&outroFab)){
       if(await ask(`Este parece ser outro carro${vi?' ('+vi.fab.replace(/ \(.*/,'')+(vi.ano?' '+vi.ano:'')+')':''}. Abrir o teste em outro carro, para não misturar com os dados do seu?`))location.href='./?outro=1';
       return}
-    if(!meu&&vin)store.set('meuVin',vin);return}
+    if(!meu&&vin)store.set('meuVin',vin);
+    if(!store.get('veic','')){if(key)store.set('veic',key);else{store.set('veic','outro');const o=store.get('veicOutro',{});if(!o.nome&&vi)o.nome=vi.fab.replace(/ \(.*/,'')+(vi.ano?' '+vi.ano:'');store.set('veicOutro',o)}aplicaVeic();showFicha()}
+    return}
   const f=Object.assign(store.get('ficha',{})||{},{vin,proto,sens:sup.size,quando:new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})});store.set('ficha',f);
   if(key){store.set('veic',key);aplicaVeic();showFicha();showMaint();toast('Carro reconhecido: '+VEIC[key].nome+'. A ficha já está em Manutenção.',false)}
   else{const o=store.get('veicOutro',{});if(!o.nome&&vi)o.nome=vi.fab.replace(/ \(.*/,'')+(vi.ano?' '+vi.ano:'');store.set('veicOutro',o);if(store.get('veic','outro')!=='outro'&&!vin){}else store.set('veic','outro');aplicaVeic();showFicha();
@@ -1616,9 +1680,9 @@ const STEPS=[
   <button class="pri" id="onbLerBtn" style="width:100%;min-height:52px">Ler o carro</button>
   <div id="onbLer" class="note" style="margin-top:10px">${onbFicha?'Já lido.':''}</div>
   <p><b>Qual é o carro?</b></p>
-  ${Object.entries(VEIC).map(([k,v])=>`<label class="opt"><input type="radio" name="veic" value="${k}" ${store.get('veic','gol-g4-10')===k?'checked':''}><div><b>${esc(v.nome)}</b><span class="tip">${esc(v.anos)} · ${esc(v.motor)}</span></div></label>`).join('')}
-  <label class="opt"><input type="radio" name="veic" value="outro" ${store.get('veic','gol-g4-10')==='outro'?'checked':''}><div><b>Outro carro</b><span class="tip">Você coloca os dados do manual.</span></div></label>
-  <div id="onbOutro" style="display:${store.get('veic','gol-g4-10')==='outro'?'block':'none'}"><label>Nome do carro (ex.: Fiat Uno 1.0 2015)</label><input id="oNome" value="${esc(store.get('veicOutro',{}).nome||'')}"><div class="grid"><div><label>Motor (litros, ex.: 1.0)</label><input id="oDisp" type="number" step="0.1" value="${esc(store.get('veicOutro',{}).disp||'')}"></div><div><label>Tanque (litros)</label><input id="oTanque" type="number" value="${esc(store.get('veicOutro',{}).tanque||'')}"></div></div></div>
+  ${Object.entries(VEIC).map(([k,v])=>`<label class="opt"><input type="radio" name="veic" value="${k}" ${store.get('veic','')===k?'checked':''}><div><b>${esc(v.nome)}</b><span class="tip">${esc(v.anos)} · ${esc(v.motor)}</span></div></label>`).join('')}
+  <label class="opt"><input type="radio" name="veic" value="outro" ${store.get('veic','')==='outro'?'checked':''}><div><b>Outro carro</b><span class="tip">Você coloca os dados do manual.</span></div></label>
+  <div id="onbOutro" style="display:${store.get('veic','')==='outro'?'block':'none'}"><label>Nome do carro (ex.: Fiat Uno 1.0 2015)</label><input id="oNome" value="${esc(store.get('veicOutro',{}).nome||'')}"><div class="grid"><div><label>Motor (litros, ex.: 1.0)</label><input id="oDisp" type="number" step="0.1" value="${esc(store.get('veicOutro',{}).disp||'')}"></div><div><label>Tanque (litros)</label><input id="oTanque" type="number" value="${esc(store.get('veicOutro',{}).tanque||'')}"></div></div></div>
   <label>Apelido do carro (opcional)</label><input id="oApelido" placeholder="Ex.: Meia Lua" value="${esc(store.get('apelido',''))}">`,
  ()=>`<h2>Quilometragem e última troca de óleo</h2>
   <p>Com isso o app já começa avisando as manutenções na hora certa. Pode pular e fazer depois.</p>
@@ -1633,7 +1697,7 @@ const STEPS=[
 function onbSave(i){
   if(i===0){const v=document.querySelector('[name=perf]:checked')?.value;if(v){store.set('perfil',v);if(v==='simples'&&store.get('letra','1')==='1')store.set('letra','1.12');aplicaPerfil();aplicaLetra()}}
   if(i===1){$('net').value=$('onbNet').value;store.set('net',$('onbNet').value)}
-  if(i===3){const v=document.querySelector('[name=veic]:checked')?.value||'gol-g4-10';store.set('veic',v);if(v==='outro')store.set('veicOutro',Object.assign(store.get('veicOutro',{}),{nome:$('oNome').value.trim(),disp:$('oDisp').value,tanque:$('oTanque').value}));store.set('apelido',$('oApelido').value.trim());aplicaVeic();showFicha()}
+  if(i===3){const v=document.querySelector('[name=veic]:checked')?.value||'outro';store.set('veic',v);if(v==='outro')store.set('veicOutro',Object.assign(store.get('veicOutro',{}),{nome:$('oNome').value.trim(),disp:$('oDisp').value,tanque:$('oTanque').value}));store.set('apelido',$('oApelido').value.trim());aplicaVeic();showFicha()}
   if(i===4){const km=parseFloat($('oKm').value);if(km>0){odoBase=km-tot.km;store.set('odoBase',odoBase)}const d=$('oOilD').value,k=parseFloat($('oOilK').value);if(d||k>0){mt.oleo={km:k>0?k:odoNow(),data:d||today()};store.set('mt',mt);sv.push({tipo:'oleo',nome:'Troca de óleo e filtro de óleo',data:d||today(),km:k>0?k:odoNow(),desc:'Anotado nos primeiros passos',val:0,of:''});store.set('sv',sv)}showMaint()}
 }
 function onbRender(){

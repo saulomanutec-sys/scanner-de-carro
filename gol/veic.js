@@ -13,7 +13,7 @@ window.MARCAS={
  correia:'Continental (Contitech), Gates, Dayco.'
 };
 window.VEIC={
- 'gol-g4-10':{nome:'VW Gol G4 1.0 Flex',anos:'2008 a 2014',motor:'1.0 8V EA111 Total Flex',disp:0.999,tanque:55,comb:'Flex (gasolina e etanol)',fab:'Volkswagen',busca:{oleo:'óleo 5W40 VW 502 00 4 litros',cambio:'óleo câmbio 75W80 GL-4 2 litros',arref:'aditivo radiador G12 rosa pronto para uso',pneu:'pneu 175/70 R13'},
+ 'gol-g4-10':{nome:'VW Gol G4 1.0 Flex',anos:'2008 a 2014',motor:'1.0 8V EA111 Total Flex',disp:0.999,tanque:55,comb:'Flex (gasolina e etanol)',fab:'Volkswagen',match:['gol','1 0'],de:2008,ate:2014,busca:{oleo:'óleo 5W40 VW 502 00 4 litros',cambio:'óleo câmbio 75W80 GL-4 2 litros',arref:'aditivo radiador G12 rosa pronto para uso',pneu:'pneu 175/70 R13'},
   marcas:{oleo:'Volkswagen Maxi Performance (original), Shell Helix, Mobil, Castrol, Petronas Syntium. Sempre com "VW 502 00" escrito no rótulo.',arref:'Volkswagen G12 original, Paraflu, Delphi. Use a mesma cor que já está no reservatório.',freio:'Bosch, Varga TRW, Volkswagen original.'},
   ficha:[
    ['Óleo do motor','SAE 5W-40 sintético, norma VW 502 00. Compre 4 litros com o filtro (sobra um pouco para completar). Confira na vareta: entre o mínimo e o máximo.','oleo',
@@ -30,7 +30,7 @@ window.VEIC={
    ['Pneus','Medida original 175/70 R13. A calibragem certa está na etiqueta da coluna da porta ou na tampa do tanque. Calibre com os pneus frios, a cada 15 dias.','pneus'],
    ['Filtro de ar e de cabine','A cada 10 mil km, ou antes se rodar muito em estrada de terra.','filtros']
   ]},
- 'palio-fire-10':{nome:'Fiat Palio Fire 1.0 Flex',anos:'2004 a 2017',motor:'1.0 8V Fire / Fire Evo Flex',disp:0.999,tanque:48,comb:'Flex (gasolina e etanol)',fab:'Fiat',vin:['9BD17'],busca:{oleo:'kit troca de óleo 5W30 3 litros filtro Palio Fire 1.0',cambio:'óleo câmbio Palio Fire 1.0',arref:'aditivo radiador Paraflu',pneu:'pneu 165/70 R13'},
+ 'palio-fire-10':{nome:'Fiat Palio Fire 1.0 Flex',anos:'2004 a 2017',motor:'1.0 8V Fire / Fire Evo Flex',disp:0.999,tanque:48,comb:'Flex (gasolina e etanol)',fab:'Fiat',vin:['9BD17'],match:['palio','1 0'],de:2004,ate:2017,busca:{oleo:'kit troca de óleo 5W30 3 litros filtro Palio Fire 1.0',cambio:'óleo câmbio Palio Fire 1.0',arref:'aditivo radiador Paraflu',pneu:'pneu 165/70 R13'},
   marcas:{oleo:'Petronas Selenia (original Fiat), Shell Helix, Mobil, Castrol, Lubrax.',cambio:'Petronas Tutela (original Fiat), Motul, TotalEnergies.',arref:'Paraflu (original Fiat), Repsol, Delphi. Use a mesma cor que já está no reservatório.',freio:'Bosch, Varga TRW, Tutela.'},
   ficha:[
    ['Óleo do motor','SAE 5W-30 (motor Fire). Compre 3 litros com o filtro. Carros mais antigos podem pedir outro óleo: confira o manual ou a etiqueta da última troca.','oleo',
