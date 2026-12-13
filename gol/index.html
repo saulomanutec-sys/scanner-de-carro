@@ -296,7 +296,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
   <details class="card tec"><summary>Terminal e registro técnico<span>para quem entende</span></summary>
     <div class="grid" style="margin-top:12px"><input id="tCmd" placeholder="Ex.: 010C, ATRV" autocapitalize="characters"><button id="bTerm">Enviar</button></div>
     <pre id="tOut"></pre>
-    <p class="note">Registro técnico (me mande um print se algo der errado):</p><pre id="log"></pre>
+    <p class="note">Registro técnico (me mande um print se algo der errado):</p><pre id="log"></pre><div class="row"><button id="bLogCopy">Copiar registro técnico</button></div>
   </details>
 </section>
 </main>
@@ -585,6 +585,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SPP='00001101-0000-1000-8000-00805f9b34fb';
 const logEl=$('log');const log=t=>{logEl.textContent=(new Date().toLocaleTimeString('pt-BR')+' '+t+'\n'+logEl.textContent).slice(0,12000)};
+$('bLogCopy').onclick=async()=>{try{await navigator.clipboard.writeText(logEl.textContent||'(vazio)');toast('Registro copiado. Cole na conversa com o Claude.')}catch(e){toast('Não deu para copiar')}};
 const fmt=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -745,12 +746,26 @@ async function startSession(newIo,nome){
   try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
   loop();
 }
+// Idiomas (protocolos) do OBD2: o adaptador tenta sozinho; se não achar, o app tenta um por um, com calma
+const PROTOS=[['6','CAN rápido'],['5','KWP rápido'],['4','KWP lento'],['3','ISO 9141'],['8','CAN 250'],['7','CAN 29 bits'],['9','CAN 29 bits 250'],['1','J1850 PWM'],['2','J1850 VPW']];
+let hsN=0;
+async function tryProto(p,ms){
+  const r=await send('ATSP'+p,2000);const first=await send('0100',ms);log('ATSP'+p+' / 0100 → '+first.replace(/\s+/g,' '));
+  return bytesAfter(first,'4100')?first:null;
+}
 async function carHandshake(){
-  const first=await send('0100',8000);log('0100 → '+first.replace(/\s+/g,' '));
-  if(!bytesAfter(first,'4100'))return false;
-  proto=(await send('ATDPN')).replace(/[^0-9A-Z]/gi,'');log('Protocolo: '+proto);
-  sup=await scanSupported('01','41');log('Sensores que o Gol libera: '+[...sup].join(' '));
-  hideUnsupported();carOn=true;setSt('conectado ao Gol','on');alerta('okcar','Conectado ao carro.');
+  hsN++;
+  const salvo=store.get('protoOK',null);let ok=null;
+  if(salvo){setSt('procurando o carro (protocolo '+salvo+')','wait');ok=await tryProto(salvo,6000)}
+  if(!ok){setSt('procurando o carro (automático, pode levar até 20 s)','wait');ok=await tryProto('0',20000)}
+  if(!ok&&hsN%2===0){for(const [p,n] of PROTOS){if(!running)return false;if(p===salvo)continue;setSt('testando protocolo '+n,'wait');ok=await tryProto(p,p==='4'||p==='3'?12000:7000);if(ok)break}}
+  if(!ok){if(hsN>=2)setSt('o carro não respondeu ao OBD2. Ignição ligada?','wait');await send('ATSP0',2000);return false}
+  proto=(await send('ATDPN')).replace(/[^0-9A-Z]/gi,'').replace(/^A/,'');log('Protocolo: '+proto);
+  store.set('protoOK',proto);
+  // CAN: fala só com o módulo do motor, para câmbio e outros módulos não misturarem as respostas
+  if(/^[68]$/.test(proto))await send('ATSH7E0',1500);else if(/^[79]$/.test(proto))await send('ATSHDA10F1',1500);
+  sup=await scanSupported('01','41');log('Sensores que o carro libera: '+[...sup].join(' '));
+  hideUnsupported();carOn=true;hsN=0;setSt('conectado ao carro','on');alerta('okcar','Conectado ao carro.');
   readStatus();setTimeout(maintAlert,4000);return true;
 }
 function lost(){
@@ -773,7 +788,7 @@ async function stopAll(){userStop=true;clearTimeout(reconT);reconT=null;running=
 async function pairNew(){
   try{userStop=false;clearTimeout(reconT);reconT=null;if(running){running=false;try{await io?.close()}catch(e){}io=null}
     setSt('escolha o adaptador na janela do Chrome','wait');
-    if('serial' in navigator){const i=await openSerial();await startSession(i,'Adaptador OBD2 do Gol')}
+    if('serial' in navigator){const i=await openSerial();await startSession(i,'Adaptador OBD2')}
     else if('bluetooth' in navigator){const i=await openBLE();await startSession(i,'Adaptador OBD2 (BLE)')}
     else setSt('abra no Chrome do Android','');
   }catch(e){log('Erro: '+e.message);setSt(e.name==='NotFoundError'?'nenhum adaptador escolhido':'não conectou: '+e.message,'');if(autoCon())schedRecon()}
