@@ -1,8 +1,8 @@
 // Guarda o app no celular (funciona sem internet) e guarda os pedaços de mapa já vistos ou baixados.
-const C='scanner-gol-v25',M='gol-mapa-v1';
+const C='scanner-gol-v26',M='gol-mapa-v1';
 const F=['./','index.html','dtc.js','comp.js','veic.js','manifest.json','icon-192.png','icon-512.png'];
 const MAPA=['unpkg.com','tiles.openfreemap.org'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==M).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
@@ -12,5 +12,5 @@ self.addEventListener('fetch',e=>{
     return;
   }
   if(u.origin!==location.origin)return;// trajeto, postos e pesquisas: direto da internet
-  e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))));
+  e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('index.html'))));
 });
