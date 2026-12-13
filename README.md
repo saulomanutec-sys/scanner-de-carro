@@ -1,4 +1,4 @@
-# Scanner de Carro
+# A Bordo (Scanner de Carro)
 
 Computador de bordo, scanner OBD2 e controle de manutenção que roda no Chrome do Android e funciona sem internet depois de instalado.
 
