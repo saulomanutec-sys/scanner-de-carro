@@ -25,9 +25,9 @@ a.lk{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;borde
 body.simples .tec{display:none!important}body.simples nav{grid-template-columns:repeat(4,1fr)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="dtc.js?v=26"></script>
-<script src="comp.js?v=26"></script>
-<script src="veic.js?v=26"></script>
+<script src="dtc.js?v=27"></script>
+<script src="comp.js?v=27"></script>
+<script src="veic.js?v=27"></script>
 </head>
 <body>
 
@@ -250,6 +250,12 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
 </style>
 <section class="tab" id="t-ajustes">
   <div class="card" id="outroCard"><b>Testar em outro carro</b><p class="note" style="margin:6px 0 10px">Ligue o adaptador em outro carro para ver os dados dele. O app começa do zero, lê o carro e não guarda nada. Os dados do seu carro não mudam.</p><a class="pri" href="./?outro=1" style="display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;background:var(--acc);color:#14100c;font-weight:700">Abrir teste em outro carro</a></div>
+  <details class="card" id="errCard"><summary>Erros de conexão<span id="errN">nenhum</span></summary>
+    <p class="note" style="margin-top:10px">Todo erro de conexão fica guardado aqui, com o carro e o adaptador. O app também se ajusta sozinho quando o carro é lento.</p>
+    <div class="list" id="errBox"></div>
+    <div class="row"><button id="bErrCopy">Copiar para mandar ao Claude</button><button id="bErrShare">Compartilhar</button></div>
+    <div class="row"><button id="bErrAj">Voltar o ajuste ao normal</button><button class="danger" id="bErrClr">Limpar erros</button></div>
+  </details>
   <details class="card"><summary>Jeito de usar<span>simples ou completo, tamanho da letra</span></summary>
     <label for="perfil">Perfil</label>
     <select id="perfil"><option value="completo">Completo: todas as ferramentas</option><option value="simples">Simples: só o principal, explicado fácil</option></select>
@@ -610,6 +616,10 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SPP='00001101-0000-1000-8000-00805f9b34fb';
 const logEl=$('log');const log=t=>{logEl.textContent=(new Date().toLocaleTimeString('pt-BR')+' '+t+'\n'+logEl.textContent).slice(0,12000)};
+$('bErrCopy').onclick=async()=>{try{await navigator.clipboard.writeText(relErros());toast('Erros copiados. Cole na conversa com o Claude.')}catch(e){toast('Não deu para copiar')}};
+$('bErrShare').onclick=async()=>{try{await navigator.share({title:'Erros do A Bordo',text:relErros()})}catch(e){try{await navigator.clipboard.writeText(relErros());toast('Copiado.')}catch(x){}}};
+$('bErrAj').onclick=()=>{salvaAjuste({lento:0});toast('Ajuste voltou ao normal.')};
+$('bErrClr').onclick=async()=>{if(!await ask('Apagar a lista de erros de conexão?'))return;try{localStorage.removeItem(ERR_K)}catch(e){}showErros()};
 $('bLogCopy').onclick=async()=>{try{await navigator.clipboard.writeText(logEl.textContent||'(vazio)');toast('Registro copiado. Cole na conversa com o Claude.')}catch(e){toast('Não deu para copiar')}};
 const fmt=(v,d=0)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -685,9 +695,36 @@ async function openBLE(){
 }
 // Um comando por vez (fila), para o painel e o check-up não brigarem
 function send(cmd,ms=3000){
-  const job=busy.then(()=>new Promise(async res=>{if(!io)return res('');buf='';const t=setTimeout(()=>{waiter=null;res('')},ms);waiter=r=>{clearTimeout(t);res(r)};try{await io.write(cmd+'\r')}catch(e){clearTimeout(t);waiter=null;res('')}}));
+  ms=Math.round(ms*(1+0.5*ajuste().lento));
+  const job=busy.then(()=>new Promise(async res=>{if(!io)return res('');buf='';
+    const t=setTimeout(()=>{waiter=null;semResp++;if(semResp===4&&carOn){erroCon('sem_resposta','O carro parou de responder vários comandos seguidos ('+cmd+').');subirAjuste('respostas atrasadas')}res('')},ms);
+    waiter=r=>{clearTimeout(t);semResp=0;const m=r.toUpperCase().match(/BUFFER FULL|CAN ERROR|BUS ERROR|BUS INIT:? *\.*ERROR|FB ERROR|DATA ERROR|<RX ERROR/);if(m){erroCon('erro_elm','O adaptador avisou: '+m[0]+' (comando '+cmd+').');if(/BUFFER FULL|CAN ERROR|BUS ERROR/.test(m[0]))subirAjuste(m[0])}res(r)};
+    try{await io.write(cmd+'\r')}catch(e){clearTimeout(t);waiter=null;erroCon('escrita','Não deu para mandar o comando '+cmd+': '+e.message);res('')}}));
   busy=job.catch(()=>{});return job;
 }
+// ---------- Diário de erros de conexão (fica guardado no celular, até no modo teste) e ajuste automático ----------
+let semResp=0,verAdapt='';
+const ERR_K='aBordoErros',AJ_K='aBordoAjuste';
+function lerErros(){try{return JSON.parse(localStorage.getItem(ERR_K)||'[]')}catch(e){return[]}}
+function ajuste(){try{return Object.assign({lento:0},JSON.parse(localStorage.getItem(AJ_K)||'{}'))}catch(e){return{lento:0}}}
+function salvaAjuste(a){try{localStorage.setItem(AJ_K,JSON.stringify(a))}catch(e){}showErros()}
+function subirAjuste(motivo){if(DEMO)return;const a=ajuste();if(a.lento>=3)return;a.lento++;a.motivo=motivo;a.quando=new Date().toLocaleString('pt-BR');salvaAjuste(a);log('Ajuste automático: modo paciente nível '+a.lento+' ('+motivo+')');if(io)send(a.lento>=2?'ATAT2':'ATAT1',1500)}
+const ERR_TXT={abrir:'Não abriu o adaptador',adaptador_mudo:'Adaptador não respondeu',carro_nao_responde:'Carro não respondeu',caiu:'Conexão caiu',sem_resposta:'Carro parou de responder',erro_elm:'Erro na comunicação',escrita:'Falha ao enviar comando'};
+function erroCon(tipo,msg){
+  if(DEMO)return;
+  const e={t:new Date().toLocaleString('pt-BR'),tipo,msg,proto:proto||'',adapt:verAdapt,carro:(typeof carroTermo==='function'?carroTermo():'')||'',modo:OUTRO?'teste':'normal',lento:ajuste().lento};
+  const l=lerErros();l.unshift(e);try{localStorage.setItem(ERR_K,JSON.stringify(l.slice(0,200)))}catch(x){}
+  log('ERRO GUARDADO ['+(ERR_TXT[tipo]||tipo)+'] '+msg);showErros();
+}
+function relErros(){const l=lerErros(),a=ajuste();return 'Erros de conexão do A Bordo ('+l.length+')\nAjuste automático: nível '+a.lento+(a.motivo?' ('+a.motivo+')':'')+'\nNavegador: '+navigator.userAgent+'\n\n'+l.map(e=>`${e.t} | ${ERR_TXT[e.tipo]||e.tipo} | ${e.msg} | protocolo ${e.proto||'-'} | adaptador ${e.adapt||'-'} | carro ${e.carro||'-'} | ${e.modo} | nível ${e.lento}`).join('\n')}
+function showErros(){
+  const box=$('errBox');if(!box)return;const l=lerErros(),a=ajuste();
+  $('errN').textContent=l.length?l.length+' guardado(s)':'nenhum';
+  const cont={};l.forEach(e=>cont[e.tipo]=(cont[e.tipo]||0)+1);
+  box.innerHTML=(l.length?`<div class="tip" style="margin-bottom:8px">${Object.entries(cont).map(([k,n])=>esc(ERR_TXT[k]||k)+': '+n).join(' · ')}</div>`+l.slice(0,12).map(e=>`<div class="it"><span class="dot ${e.tipo==='caiu'||e.tipo==='sem_resposta'?'w':'b'}"></span><div><b>${esc(ERR_TXT[e.tipo]||e.tipo)}</b><div class="tip">${esc(e.t)} · ${esc(e.msg)}${e.carro?' · '+esc(e.carro):''}</div></div></div>`).join(''):'<p class="note">Nenhum erro de conexão guardado. Quando der erro, ele aparece aqui sozinho.</p>')
+   +`<p class="tip" style="margin-top:10px"><b>Ajuste automático:</b> ${a.lento?'modo paciente nível '+a.lento+' (o app espera mais o carro responder)'+(a.motivo?', por causa de: '+esc(a.motivo):''):'normal'}</p>`;
+}
+
 
 // ---------- Leitura das respostas ----------
 function clean(r){
@@ -760,8 +797,11 @@ $('autoCon').checked=autoCon();$('autoCon').onchange=()=>{store.set('autoCon',$(
 function setSt(t,state){$('st').textContent=t;$('btStatus').textContent=t[0].toUpperCase()+t.slice(1)+'.';$('conChip').className='chip '+(state||'');$('bCon').textContent=running||reconT||connecting?'Desconectar':'Conectar';
   const cs=$('carState');const show=state!=='on';cs.classList.toggle('on',show);cs.textContent=show?(running?'Adaptador ligado. Aguardando o carro: ligue a ignição.':reconT||connecting?'Procurando o adaptador do carro… Ele conecta sozinho quando o carro ligar.':'Toque no círculo lá em cima para conectar ao carro.'):''}
 async function initAdapter(){
-  const z=await send('ATZ',4000);log('ATZ → '+z.replace(/\s+/g,' '));if(!/ELM|OK|>/i.test(z+'>')||!z.trim())throw new Error('o adaptador não respondeu');
-  for(const c of ['ATE0','ATL0','ATS0','ATH0','ATAT1','ATSP0']){const r=await send(c,2000);log(c+' → '+r.replace(/\s+/g,' '))}
+  let z=await send('ATZ',4000);if(!z.trim())z=await send('ATZ',6000);log('ATZ → '+z.replace(/\s+/g,' '));
+  if(!/ELM|OK|>/i.test(z+'>')||!z.trim()){erroCon('adaptador_mudo','O adaptador conectou pelo Bluetooth mas não respondeu ao ATZ.');throw new Error('o adaptador não respondeu')}
+  verAdapt=((z.match(/ELM327 ?v?[\d.]+/i)||[''])[0]||'').trim();
+  const a=ajuste();
+  for(const c of ['ATE0','ATL0','ATS0','ATH0',a.lento>=2?'ATAT2':'ATAT1',...(a.lento>=3?['ATSTFF']:[]),'ATSP0']){const r=await send(c,2000);log(c+' → '+r.replace(/\s+/g,' '))}
 }
 async function startSession(newIo,nome){
   io=newIo;await initAdapter();
@@ -773,9 +813,9 @@ async function startSession(newIo,nome){
 }
 // Idiomas (protocolos) do OBD2: o adaptador tenta sozinho; se não achar, o app tenta um por um, com calma
 const PROTOS=[['6','CAN rápido'],['5','KWP rápido'],['4','KWP lento'],['3','ISO 9141'],['8','CAN 250'],['7','CAN 29 bits'],['9','CAN 29 bits 250'],['1','J1850 PWM'],['2','J1850 VPW']];
-let hsN=0;
+let hsN=0,ultimaHs='';
 async function tryProto(p,ms){
-  const r=await send('ATSP'+p,2000);const first=await send('0100',ms);log('ATSP'+p+' / 0100 → '+first.replace(/\s+/g,' '));
+  const r=await send('ATSP'+p,2000);const first=await send('0100',ms);ultimaHs=first.replace(/\s+/g,' ').trim();log('ATSP'+p+' / 0100 → '+ultimaHs);
   return bytesAfter(first,'4100')?first:null;
 }
 async function carHandshake(){
@@ -784,7 +824,7 @@ async function carHandshake(){
   if(salvo){setSt('procurando o carro (protocolo '+salvo+')','wait');ok=await tryProto(salvo,6000)}
   if(!ok){setSt('procurando o carro (automático, pode levar até 20 s)','wait');ok=await tryProto('0',20000)}
   if(!ok&&hsN%2===0){for(const [p,n] of PROTOS){if(!running)return false;if(p===salvo)continue;setSt('testando protocolo '+n,'wait');ok=await tryProto(p,p==='4'||p==='3'?12000:7000);if(ok)break}}
-  if(!ok){if(hsN>=2)setSt('o carro não respondeu ao OBD2. Ignição ligada?','wait');await send('ATSP0',2000);return false}
+  if(!ok){if(hsN>=2){setSt('o carro não respondeu ao OBD2. Ignição ligada?','wait');if(hsN===2){erroCon('carro_nao_responde','Testou todos os protocolos e o carro não respondeu. Última resposta: '+(ultimaHs||'nada').slice(0,80));subirAjuste('carro não respondeu')}}await send('ATSP0',2000);return false}
   proto=(await send('ATDPN')).replace(/[^0-9A-Z]/gi,'').replace(/^A/,'');log('Protocolo: '+proto);
   store.set('protoOK',proto);
   // CAN: fala só com o módulo do motor, para câmbio e outros módulos não misturarem as respostas
@@ -797,6 +837,7 @@ function lost(){
   if(!running&&!connecting)return;
   running=false;carOn=false;io=null;
   if(userStop){setSt('desconectado','');return}
+  erroCon('caiu','A conexão com o adaptador caiu '+(carOn?'com o carro conectado':'antes de achar o carro')+'.');
   setSt('adaptador desligado, tentando reconectar','wait');schedRecon();
 }
 function schedRecon(){clearTimeout(reconT);if(userStop||!autoCon())return;const ms=Math.min(4000+tries*2000,15000);reconT=setTimeout(tryAuto,ms);setSt($('st').textContent,'wait')}
@@ -806,7 +847,7 @@ async function tryAuto(){
   let ports=[];try{ports=await navigator.serial.getPorts()}catch(e){}
   if(!ports.length){setSt('toque para conectar','');showBt();return}
   connecting=true;setSt('procurando o adaptador','wait');
-  for(const port of ports){try{const i=await openSerial(port);await startSession(i);connecting=false;return}catch(e){log('Reconectar: '+e.message);try{await port.close()}catch(x){}}}
+  for(const port of ports){try{const i=await openSerial(port);await startSession(i);connecting=false;return}catch(e){log('Reconectar: '+e.message);if(tries===2||tries===8)erroCon('abrir','Reconexão automática falhou '+(tries+1)+' vezes: '+e.name+': '+e.message);try{await port.close()}catch(x){}}}
   connecting=false;tries++;schedRecon();
 }
 async function stopAll(){userStop=true;clearTimeout(reconT);reconT=null;running=false;carOn=false;try{await io?.close()}catch(e){}io=null;setSt('desconectado','')}
@@ -816,7 +857,7 @@ async function pairNew(){
     if('serial' in navigator){const i=await openSerial();await startSession(i,'Adaptador OBD2')}
     else if('bluetooth' in navigator){const i=await openBLE();await startSession(i,'Adaptador OBD2 (BLE)')}
     else setSt('abra no Chrome do Android','');
-  }catch(e){log('Erro: '+e.message);setSt(e.name==='NotFoundError'?'nenhum adaptador escolhido':'não conectou: '+e.message,'');if(autoCon())schedRecon()}
+  }catch(e){log('Erro: '+e.message);if(e.name!=='NotFoundError')erroCon('abrir',(e.name==='NetworkError'?'O Bluetooth não abriu o adaptador. Feche o CarScan e outros apps, e confira se o adaptador está ligado. ':'')+e.name+': '+e.message);setSt(e.name==='NotFoundError'?'nenhum adaptador escolhido':e.name==='NetworkError'?'não abriu: feche o CarScan e tente de novo':'não conectou: '+e.message,'');if(autoCon())schedRecon()}
 }
 async function showBt(){
   let n=0;try{n=(await navigator.serial?.getPorts?.()||[]).length}catch(e){}
@@ -1800,7 +1841,7 @@ if(DEMO&&navigator.geolocation){let id=0,pos=0;const R=DEMO_ROTA;
     ok({coords:{latitude:lat,longitude:lon,heading:hd,speed:(val['0D']||0)/3.6,accuracy:8}});setTimeout(tick,1000)};tick();return id};
   navigator.geolocation.clearWatch=()=>{id++}}
 
-setSt('desconectado','');
+setSt('desconectado','');showErros();
 if(OUTRO){aplicaVeic();$('onbTit').textContent='Teste em outro carro (nada fica salvo)';$('onbTit').style.color='#ffb84d';$('outroCard').style.display='none';
   document.body.insertAdjacentHTML('afterbegin','<div id="outroBar" style="background:#ffb84d;color:#1a1206;font-weight:700;font-size:14px;padding:8px 14px;display:flex;align-items:center;gap:12px"><span style="flex:1">Teste: nada fica salvo. Cada vez que abrir é um carro novo.</span><a href="#" id="outroReset" style="color:#1a1206">Recomeçar</a><a href="./" style="color:#1a1206">Sair</a></div>');
   $('outroReset').onclick=e=>{e.preventDefault();if(!confirmaReset())return;location.replace('./?outro=1&t='+Date.now())}}
