@@ -25,9 +25,10 @@ a.lk{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;borde
 body.simples .tec{display:none!important}body.simples nav{grid-template-columns:repeat(4,1fr)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="dtc.js?v=27"></script>
-<script src="comp.js?v=27"></script>
-<script src="veic.js?v=27"></script>
+<script src="dtc.js?v=29"></script>
+<script src="comp.js?v=29"></script>
+<script src="veic.js?v=29"></script>
+<style>.hq{width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;font-size:14px;font-weight:800;margin-left:8px;vertical-align:middle;background:var(--card2);color:var(--acc);border:1px solid var(--line)}</style>
 </head>
 <body>
 
@@ -123,7 +124,7 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
     <div class="g kpi"><div class="l">Gasto agora</div><div class="n" id="lph">--</div><div class="mm">litros/hora</div></div>
   </div>
 
-  <div class="card"><h3>Motor e elétrica</h3>
+  <div class="card"><h3 data-help="motor">Motor e elétrica</h3>
     <div class="grid3">
       <div class="g" id="gEct"><div class="l">Temperatura</div><div class="n" id="ect">--<small> °C</small></div></div>
       <div class="g" id="gBat"><div class="l">Bateria</div><div class="n" id="bat">--<small> V</small></div></div>
@@ -131,7 +132,7 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
     </div>
   </div>
 
-  <div class="card"><h3>Combustível</h3>
+  <div class="card"><h3 data-help="comb">Combustível</h3>
     <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="g" style="border:0;padding:0;background:none"><div class="n" id="tank">--<small> L</small></div><div class="mm">no tanque (estimado)</div></div>
       <div class="g" style="border:0;padding:0;background:none;text-align:right"><div class="n" id="auto">--<small> km</small></div><div class="mm">de autonomia</div></div></div>
     <div class="tank"><i id="tankBar"></i></div>
@@ -143,7 +144,7 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
 
 <!-- VIAGEM -->
 <section class="tab" id="t-viagem">
-  <div class="card"><h3>Esta viagem</h3>
+  <div class="card"><h3 data-help="viagem">Esta viagem</h3>
   <div class="grid">
     <div class="g"><div class="l">Distância</div><div class="n" id="tDist">0<small> km</small></div></div>
     <div class="g"><div class="l">Média</div><div class="n" id="tKml">--<small> km/l</small></div></div>
@@ -152,7 +153,7 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
     <div class="g"><div class="l">Custo por km</div><div class="n" id="tCkm">--</div></div>
     <div class="g"><div class="l">Velocidade média</div><div class="n" id="tVm">--<small> km/h</small></div></div>
   </div></div>
-  <div class="card"><h3>Como foi a direção</h3>
+  <div class="card"><h3 data-help="direcao">Como foi a direção</h3>
   <div class="g" style="margin-bottom:10px"><div class="l">Nota de direção</div><div class="n" id="ecoN">--<small> /100</small></div></div>
   <div class="grid">
     <div class="g"><div class="l">Tempo rodando</div><div class="n" id="tTime">0<small> min</small></div></div>
@@ -201,7 +202,7 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
   </style>
   <div class="card dxHero">
     <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#262b33" stroke-width="3.5"/><circle id="hRing" cx="18" cy="18" r="15.5" fill="none" stroke="#36c977" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg><b id="hScore">--</b></div>
-    <div id="dxTit">Vamos ver como está o carro</div>
+    <div id="dxTit" data-help="saude">Vamos ver como está o carro</div>
     <div class="tip" id="hTxt">Ligue o motor, conecte e toque no botão. Leva uns 30 segundos.</div>
     <div class="mil" id="milBox">
       <svg width="36" height="27" viewBox="0 0 40 30" aria-hidden="true"><path id="milIcon" fill="#555" d="M6 8h4V5h12v3h6l4 4h4v10h-4l-4 4H12l-4-4H4V12h2z"/></svg>
@@ -210,7 +211,7 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
     <button class="pri" id="bCheck">Fazer diagnóstico</button>
     <div class="steps" id="dxSteps" style="display:none"></div>
   </div>
-  <div class="card"><h3>O que encontramos</h3>
+  <div class="card"><h3 data-help="dtc">O que encontramos</h3>
     <div id="dtc"><p class="note">O resultado aparece aqui depois do diagnóstico.</p></div>
     <details id="repBox" style="margin-top:8px;display:none"><summary class="tip" style="cursor:pointer;color:var(--acc);font-size:15px" id="repSum">Ver tudo que foi verificado</summary><div class="list" id="report" style="margin-top:8px"></div></details>
     <button class="danger" id="bClr" style="width:100%;margin-top:10px;display:none">Apagar falhas e a luz da injeção</button>
@@ -219,21 +220,63 @@ nav button svg{width:22px;height:22px}nav button.on{color:var(--acc);font-weight
     <p class="note" style="margin-top:10px">Toque numa peça para entender o que ela faz.</p><div class="list" id="inj"></div></details>
   <details class="card"><summary>Avisos recentes<span>o que o app já avisou</span></summary>
     <div class="list" id="alHist" style="margin-top:10px"><p class="note">Nenhum aviso ainda.</p></div></details>
-  <details class="card"><summary>Para o mecânico<span>detalhes técnicos</span></summary>
-    <h3 style="margin-top:12px">Cilindros</h3>
-    <div class="cyl" id="cyl"><div><b>—</b><span>Cil. 1</span></div><div><b>—</b><span>Cil. 2</span></div><div><b>—</b><span>Cil. 3</span></div><div><b>—</b><span>Cil. 4</span></div></div>
-    <p class="tip" id="cylTip">Contagem de falha de queima em cada cilindro, se o módulo do carro informar.</p>
-    <h3>Monitores (prontos e não prontos)</h3>
-    <p class="note">Testes que o próprio módulo faz. "Não pronto" é normal logo depois de apagar falhas ou desligar a bateria.</p>
-    <div class="list" id="mon"></div>
-    <h3>Momento da falha</h3><div class="list" id="ff"><p class="note">Como o motor estava quando a luz acendeu.</p></div>
-    <h3>Identificação do carro</h3><div class="list" id="info"></div>
-    <div class="row"><button id="bCopy">Copiar relatório para mandar ao mecânico</button></div>
-  </details>
+  
 </section>
 
 <!-- SENSORES -->
 <section class="tab" id="t-sensores">
+  <div class="card"><b>Área do mecânico</b><p class="note" style="margin:6px 0 0">Informações técnicas e ferramentas. Para o dia a dia, o Painel e o Diagnóstico bastam.</p></div>
+  <details class="card"><summary>Diagnóstico técnico<span>cilindros, monitores, momento da falha</span></summary>
+    <h3 style="margin-top:12px" data-help="cil">Cilindros</h3>
+    <div class="cyl" id="cyl"><div><b>—</b><span>Cil. 1</span></div><div><b>—</b><span>Cil. 2</span></div><div><b>—</b><span>Cil. 3</span></div><div><b>—</b><span>Cil. 4</span></div></div>
+    <p class="tip" id="cylTip">Contagem de falha de queima em cada cilindro, se o módulo do carro informar.</p>
+    <h3 data-help="mon">Monitores (prontos e não prontos)</h3>
+    <p class="note">Testes que o próprio módulo faz. "Não pronto" é normal logo depois de apagar falhas ou desligar a bateria.</p>
+    <div class="list" id="mon"></div>
+    <h3 data-help="ff">Momento da falha</h3><div class="list" id="ff"><p class="note">Como o motor estava quando a luz acendeu.</p></div>
+    <h3>Identificação do carro</h3><div class="list" id="info"></div>
+    <div class="row"><button id="bCopy">Copiar relatório para mandar ao mecânico</button></div>
+  </details>
+  <details class="card tec"><summary>Gráfico ao vivo<span>2 sensores juntos</span></summary>
+    <div class="grid" style="margin-top:12px"><select id="gA" aria-label="Linha laranja"></select><select id="gB" aria-label="Linha azul"></select></div>
+    <div class="leg"><span><i style="background:#ff7a1a"></i><b id="lgA"></b></span><span><i style="background:#4db8ff"></i><b id="lgB"></b></span></div>
+    <div class="fig"><canvas id="chart"></canvas></div>
+    <p class="note">Últimos 3 minutos. Bom para ver a sonda lambda oscilando ou a temperatura subindo.</p>
+  </details>
+  <details class="card tec"><summary>Desempenho<span>0 a 100, retomada, frenagem</span></summary>
+    <p class="note">Só em lugar seguro e vazio. O tempo é medido pela velocidade que o próprio módulo informa.</p>
+    <div class="row"><button class="pri" data-pf="0100">0 a 100 e 400 m</button><button data-pf="4080">Retomada 40 a 80</button><button data-pf="freio">Frenagem 60 a 0</button></div>
+    <div class="g"><div class="l">Situação</div><div class="n" id="pStat" style="font-size:19px;white-space:normal">Escolha um teste</div><div class="mm" id="pLive"></div></div>
+    <div class="list" id="pRes"></div>
+  </details>
+  <details class="card tec"><summary>Gravação de dados<span>planilha para o Excel</span></summary>
+    <div class="row"><button class="pri" id="bRec">Começar a gravar</button><button id="bCsv">Baixar planilha</button><button id="bRecClr">Apagar</button></div>
+    <p class="note" id="recInfo">Grava um ponto por segundo: velocidade, rotação, temperatura, sensores e consumo.</p>
+  </details>
+  <details class="card tec"><summary>HUD para o para-brisa<span>números grandes à noite</span></summary>
+    <p class="note">Coloque o celular deitado no painel, embaixo do vidro. Use a opção "HUD espelhado" nos ajustes para ler pelo reflexo.</p>
+    <div class="row"><button class="pri" id="bHud">Abrir HUD</button></div>
+  </details>
+  <details class="card tec"><summary>Acertar o consumo<span>tanque cheio a tanque cheio</span></summary>
+    <p class="note">Encha o tanque até desarmar, toque em "Enchi o tanque" e zere a viagem. Rode normal. Na próxima vez que encher até desarmar, digite os litros que a bomba marcou.</p>
+    <label for="real">Litros que entraram na bomba</label><input id="real" type="number" step="0.01" inputmode="decimal" placeholder="Ex.: 32,5">
+    <div class="row"><button class="pri" id="bCal">Corrigir com esse número</button></div>
+    <p class="note" id="calMsg"></p>
+    <div class="grid"><div><label for="k">Fator de correção</label><input id="k" type="number" step="0.001" inputmode="decimal" value="1.000"></div>
+      <div><label for="disp">Cilindrada (litros)</label><input id="disp" type="number" step="0.001" value="0.999"></div></div>
+  </details>
+  <details class="card tec"><summary>Terminal e registro técnico<span>para quem entende</span></summary>
+    <div class="grid" style="margin-top:12px"><input id="tCmd" placeholder="Ex.: 010C, ATRV" autocapitalize="characters"><button id="bTerm">Enviar</button></div>
+    <pre id="tOut"></pre>
+    <p class="note">Registro técnico (me mande um print se algo der errado):</p><pre id="log"></pre><div class="row"><button id="bLogCopy">Copiar registro técnico</button></div>
+  </details>
+  <details class="card" id="errCard"><summary>Erros de conexão<span id="errN">nenhum</span></summary>
+    <p class="note" style="margin-top:10px">Todo erro de conexão fica guardado aqui, com o carro e o adaptador. O app também se ajusta sozinho quando o carro é lento.</p>
+    <div class="list" id="errBox"></div>
+    <div class="row"><button id="bErrCopy">Copiar para mandar ao Claude</button><button id="bErrShare">Compartilhar</button></div>
+    <div class="row"><button id="bErrAj">Voltar o ajuste ao normal</button><button class="danger" id="bErrClr">Limpar erros</button></div>
+  </details>
+  <h3 style="margin:18px 0 6px" data-help="sens">Todos os sensores</h3>
   <p class="note">Tudo que o módulo do carro libera, separado por sistema. Embaixo de cada valor: menor e maior desde que conectou. Borda amarela ou vermelha quer dizer fora do normal.</p>
   <div id="sens"></div>
   <div class="row"><button id="bMM">Zerar menor e maior</button></div>
@@ -250,12 +293,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
 </style>
 <section class="tab" id="t-ajustes">
   <div class="card" id="outroCard"><b>Testar em outro carro</b><p class="note" style="margin:6px 0 10px">Ligue o adaptador em outro carro para ver os dados dele. O app começa do zero, lê o carro e não guarda nada. Os dados do seu carro não mudam.</p><a class="pri" href="./?outro=1" style="display:block;text-align:center;text-decoration:none;padding:13px;border-radius:12px;background:var(--acc);color:#14100c;font-weight:700">Abrir teste em outro carro</a></div>
-  <details class="card" id="errCard"><summary>Erros de conexão<span id="errN">nenhum</span></summary>
-    <p class="note" style="margin-top:10px">Todo erro de conexão fica guardado aqui, com o carro e o adaptador. O app também se ajusta sozinho quando o carro é lento.</p>
-    <div class="list" id="errBox"></div>
-    <div class="row"><button id="bErrCopy">Copiar para mandar ao Claude</button><button id="bErrShare">Compartilhar</button></div>
-    <div class="row"><button id="bErrAj">Voltar o ajuste ao normal</button><button class="danger" id="bErrClr">Limpar erros</button></div>
-  </details>
+  
   <details class="card"><summary>Jeito de usar<span>simples ou completo, tamanho da letra</span></summary>
     <label for="perfil">Perfil</label>
     <select id="perfil"><option value="completo">Completo: todas as ferramentas</option><option value="simples">Simples: só o principal, explicado fácil</option></select>
@@ -263,27 +301,14 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
     <select id="letra"><option value="1">Normal</option><option value="1.12">Grande</option><option value="1.25">Muito grande</option></select>
     <div class="row"><button id="bGuia2">Abrir o guia do app</button><a class="lk" href="./?demo=1" style="flex:1;justify-content:center;min-height:46px">Ver demonstração</a></div>
   </details>
-  <details class="card tec" open><summary>Gráfico ao vivo<span>2 sensores juntos</span></summary>
-    <div class="grid" style="margin-top:12px"><select id="gA" aria-label="Linha laranja"></select><select id="gB" aria-label="Linha azul"></select></div>
-    <div class="leg"><span><i style="background:#ff7a1a"></i><b id="lgA"></b></span><span><i style="background:#4db8ff"></i><b id="lgB"></b></span></div>
-    <div class="fig"><canvas id="chart"></canvas></div>
-    <p class="note">Últimos 3 minutos. Bom para ver a sonda lambda oscilando ou a temperatura subindo.</p>
-  </details>
-  <details class="card tec"><summary>Desempenho<span>0 a 100, retomada, frenagem</span></summary>
-    <p class="note">Só em lugar seguro e vazio. O tempo é medido pela velocidade que o próprio módulo informa.</p>
-    <div class="row"><button class="pri" data-pf="0100">0 a 100 e 400 m</button><button data-pf="4080">Retomada 40 a 80</button><button data-pf="freio">Frenagem 60 a 0</button></div>
-    <div class="g"><div class="l">Situação</div><div class="n" id="pStat" style="font-size:19px;white-space:normal">Escolha um teste</div><div class="mm" id="pLive"></div></div>
-    <div class="list" id="pRes"></div>
-  </details>
+  
+  
   <details class="card"><summary>Bateria<span>teste na partida e histórico</span></summary>
     <div class="row"><button class="pri" id="bBat">Testar bateria na partida</button></div>
     <p class="note" id="batRes">Com o motor desligado e a ignição ligada, toque no botão e dê a partida em até 10 segundos.</p>
     <div class="list" id="batHist"></div>
   </details>
-  <details class="card tec"><summary>Gravação de dados<span>planilha para o Excel</span></summary>
-    <div class="row"><button class="pri" id="bRec">Começar a gravar</button><button id="bCsv">Baixar planilha</button><button id="bRecClr">Apagar</button></div>
-    <p class="note" id="recInfo">Grava um ponto por segundo: velocidade, rotação, temperatura, sensores e consumo.</p>
-  </details>
+  
   <details class="card"><summary>Mapa e internet<span>uso de dados, mapas guardados</span></summary>
     <label for="net">Uso de internet pelo app</label>
     <select id="net"><option value="normal">Só o necessário, no Wi-Fi ou nos dados (recomendado)</option><option value="wifi">Só no Wi-Fi</option><option value="nunca">Nunca usar internet</option></select>
@@ -294,47 +319,33 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
     <p class="note">A troca entre Wi-Fi e dados móveis quem faz é o próprio Android: ele volta para um Wi-Fi conhecido sozinho e usa os dados quando o Wi-Fi some. Para isso funcionar bem, deixe ligado no celular "Ativar Wi-Fi automaticamente" e "Mudar para dados móveis quando o Wi-Fi estiver fraco" (o nome muda um pouco em cada marca de celular). O app percebe a troca e se ajusta: coisas pesadas só no Wi-Fi.</p>
     <div class="row"><button class="danger" id="bMapClr">Apagar mapas guardados</button></div>
   </details>
-  <details class="card tec"><summary>HUD para o para-brisa<span>números grandes à noite</span></summary>
-    <p class="note">Coloque o celular deitado no painel, embaixo do vidro. Use a opção "HUD espelhado" nos ajustes para ler pelo reflexo.</p>
-    <div class="row"><button class="pri" id="bHud">Abrir HUD</button></div>
-  </details>
+  
   <details class="card"><summary>Ajustes do carro<span>combustível, preço, avisos</span></summary>
     <label for="fuel">Combustível no tanque</label>
     <select id="fuel"><option value="g">Gasolina (comum ou aditivada)</option><option value="e">Etanol</option></select>
     <div class="grid"><div><label for="price">Preço do litro (R$)</label><input id="price" type="number" step="0.01" inputmode="decimal" value="6.74"></div>
       <div><label for="cap">Tanque (litros)</label><input id="cap" type="number" step="1" inputmode="numeric" value="55"></div></div>
-    <label class="chk"><input type="checkbox" id="voz" checked> Avisos falados</label>
+    <label class="chk"><input type="checkbox" id="voz" checked> Falar "conectado ao carro" quando conectar</label>
     <div class="grid"><div><label for="tMax">Avisar motor acima de (°C)</label><input id="tMax" type="number" step="1" value="105"></div>
       <div><label for="vLim">Avisar acima de (km/h), 0 desliga</label><input id="vLim" type="number" step="5" inputmode="numeric" value="0"></div></div>
     <label for="massa">Peso do carro com pessoas (kg), para a potência</label><input id="massa" type="number" step="10" inputmode="numeric" value="1000">
     <label class="chk"><input type="checkbox" id="hudMir"> HUD espelhado (para refletir no vidro)</label>
   </details>
-  <details class="card tec"><summary>Acertar o consumo<span>tanque cheio a tanque cheio</span></summary>
-    <p class="note">Encha o tanque até desarmar, toque em "Enchi o tanque" e zere a viagem. Rode normal. Na próxima vez que encher até desarmar, digite os litros que a bomba marcou.</p>
-    <label for="real">Litros que entraram na bomba</label><input id="real" type="number" step="0.01" inputmode="decimal" placeholder="Ex.: 32,5">
-    <div class="row"><button class="pri" id="bCal">Corrigir com esse número</button></div>
-    <p class="note" id="calMsg"></p>
-    <div class="grid"><div><label for="k">Fator de correção</label><input id="k" type="number" step="0.001" inputmode="decimal" value="1.000"></div>
-      <div><label for="disp">Cilindrada (litros)</label><input id="disp" type="number" step="0.001" value="0.999"></div></div>
-  </details>
+  
   <details class="card"><summary>Dados do app<span>cópia de segurança</span></summary>
     <p class="note">Tudo fica guardado no banco de dados do próprio app, dentro do celular. Funciona sem internet.</p>
     <p class="note" id="dbInfo"></p>
     <div class="row"><button class="pri" id="bBak">Salvar cópia de segurança</button><label style="margin:0;flex:1"><span style="display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink)">Restaurar cópia</span><input type="file" id="fRest" accept=".json,application/json" style="display:none"></label></div>
     <p class="note" id="bakInfo"></p>
   </details>
-  <details class="card tec"><summary>Terminal e registro técnico<span>para quem entende</span></summary>
-    <div class="grid" style="margin-top:12px"><input id="tCmd" placeholder="Ex.: 010C, ATRV" autocapitalize="characters"><button id="bTerm">Enviar</button></div>
-    <pre id="tOut"></pre>
-    <p class="note">Registro técnico (me mande um print se algo der errado):</p><pre id="log"></pre><div class="row"><button id="bLogCopy">Copiar registro técnico</button></div>
-  </details>
+  
 </section>
 </main>
 <nav>
   <button class="on" data-t="painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></svg>Painel</button>
   <button data-t="viagem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20L10 4M19 20L14 4M12 7v2M12 12v2M12 17v2"/></svg>Viagem</button>
   <button data-t="diag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Diagnóstico</button>
-  <button data-t="sensores" class="tec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Sensores</button>
+  <button data-t="sensores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Mecânico</button>
   <button data-t="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mais</button>
 </nav>
 </div>
@@ -348,24 +359,24 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
 <div class="mod" id="m-manut">
 <h2 class="modt">Manutenção e Revisão</h2>
 <main>
-  <div class="card"><h3>Quilometragem do carro</h3>
+  <div class="card"><h3 data-help="km">Quilometragem do carro</h3>
     <div class="n" id="odo" style="font-size:34px;font-weight:800">--<small style="font-size:14px;color:var(--mute)"> km</small></div>
     <div class="tip">Digite o que o painel do carro marca. Depois o app soma sozinho o que você rodar conectado.</div>
     <div class="grid" style="margin-top:10px"><input id="odoIn" type="number" inputmode="numeric" placeholder="Km do painel"><button class="pri" id="bOdo">Atualizar km</button></div>
   </div>
-  <div class="card"><h3>Resumo</h3>
+  <div class="card"><h3 data-help="resumo">Resumo</h3>
   <div class="grid hero">
     <div class="g"><div class="l">Última troca de óleo</div><div class="n" id="hOil">não registrada</div><div class="mm" id="hOil2"></div></div>
     <div class="g"><div class="l">Próxima troca de óleo</div><div class="n" id="hOilN">--</div><div class="mm" id="hOilN2"></div></div>
     <div class="g"><div class="l">Última revisão do motor</div><div class="n" id="hRev">não registrada</div><div class="mm" id="hRev2"></div></div>
     <div class="g"><div class="l">Gasto com manutenção</div><div class="n" id="hCost">R$ 0</div><div class="mm">tudo que foi registrado</div></div>
   </div></div>
-  <div class="card"><h3>Ficha do carro</h3>
+  <div class="card"><h3 data-help="ficha">Ficha do carro</h3>
     <div id="fichaTop"></div>
     <div class="list" id="ficha"></div>
     <p class="note">As informações vêm do manual do fabricante. Na dúvida, confira no manual do seu carro ou com o mecânico de confiança.</p>
   </div>
-  <div class="card"><h3>Placa, IPVA e documentos</h3>
+  <div class="card"><h3 data-help="placa">Placa, IPVA e documentos</h3>
     <div class="grid" style="grid-template-columns:minmax(0,1fr) 86px"><input id="plIn" placeholder="Placa (ex.: ABC1D23)" autocapitalize="characters" maxlength="8"><select id="plUf" aria-label="Estado"><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></div>
     <div class="row" style="margin:8px 0"><button class="pri" id="plSave">Guardar placa</button></div>
     <div id="plInfo"></div>
@@ -380,7 +391,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
     <div class="row"><button class="pri" id="bSv">Salvar serviço</button></div>
     <p class="note" id="svMsg"></p>
   </details>
-  <div class="card"><h3>Lembretes</h3>
+  <div class="card"><h3 data-help="lembretes">Lembretes</h3>
     <p class="note">Por km ou por tempo, o que vencer primeiro. Toque em "Fiz hoje" quando fizer.</p>
     <div id="mList"></div></div>
   <div class="card"><h3>Histórico de serviços</h3><div class="list" id="svHist"><p class="note">Nenhum serviço registrado.</p></div></div>
@@ -404,6 +415,14 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
   <a class="lk" href="./?outro=1" style="width:100%;justify-content:center;min-height:46px;margin-bottom:8px">Testar em outro carro (sem salvar nada)</a>
   <a class="lk" href="./?demo=1" style="width:100%;justify-content:center;min-height:46px;margin-bottom:8px">Ver demonstração com um carro simulado</a>
   <label class="chk"><input type="checkbox" id="autoCon" checked> Conectar sozinho ao abrir e reconectar quando o carro desligar e ligar</label>
+  <details class="card" style="margin:8px 0"><summary>Não está conectando?<span>faça nesta ordem</span></summary>
+    <ol style="margin:10px 0 0 18px;padding:0;line-height:1.6;font-size:16px">
+      <li>Feche o <b>CarScan</b> e qualquer outro app de scanner. O adaptador só conversa com um app por vez.</li>
+      <li><b>Desligue e ligue o Bluetooth</b> do celular. Isso solta o adaptador quando ele fica preso.</li>
+      <li>Tire o adaptador da tomada do carro, espere 5 segundos e coloque de novo.</li>
+      <li>Ligue a chave do carro (ou o motor) e toque em <b>Conectar</b>.</li>
+      <li>Se ainda não for, toque em <b>Esquecer adaptador</b> e depois em <b>Parear adaptador novo</b>.</li>
+    </ol></details>
   <p class="note">Na primeira vez, o Chrome mostra uma janela própria dele para você escolher o adaptador. Isso é segurança do Chrome e só aparece uma vez. Depois o app lembra do adaptador e conecta sozinho.</p>
   <button class="danger" id="bBtForget" style="width:100%">Esquecer adaptador</button>
 </div></div>
@@ -412,6 +431,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
 <style>
 #fabAj{position:fixed;right:16px;bottom:80px;z-index:5;width:58px;height:58px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--acc);border:0;color:#14100c;box-shadow:0 6px 20px #0008}
 #fabAj svg{width:28px;height:28px}
+#fabAj,#aj,#bVoz{display:none!important}
 #aj>div{display:flex;flex-direction:column;height:80vh}.msgs{display:flex;flex-direction:column;gap:8px;flex:1;overflow-y:auto;margin:8px 0;padding-right:2px}
 .msg{max-width:88%;padding:10px 12px;border-radius:16px;font-size:15px;white-space:pre-line}
 .msg.me{align-self:flex-end;background:var(--acc);color:#14100c;border-bottom-right-radius:4px}
@@ -517,6 +537,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
 </div>
 
 <!-- GUIA -->
+<div class="sheet" id="helpSh"><div><div class="row" style="margin:0 0 8px;justify-content:space-between"><b id="helpTit" style="font-size:18px"></b><button id="helpOk">Entendi</button></div><p id="helpTxt" style="font-size:17px;line-height:1.5;margin:0"></p></div></div>
 <div class="sheet" id="guia"><div>
   <div class="top"><b>Guia do app</b><button class="ib" id="guiaClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="guiaBody"></div>
@@ -557,7 +578,7 @@ const DB=(()=>{
     all(){return Object.fromEntries(mem)},
     async replaceAll(o){mem.clear();for(const[k,v]of Object.entries(o)){mem.set(k,v);pend.set(k,1)}if(db){await new Promise(r=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').clear();tx.oncomplete=r;tx.onerror=r})}flush()}};
 })();
-addEventListener('pagehide',()=>DB.flush());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')DB.flush()});
+addEventListener('pagehide',()=>{DB.flush();try{io&&io.close()}catch(e){}});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')DB.flush()});
 DB.load().then(()=>{
 // ---------- Modo demonstração: um Gol simulado, sem mexer nos dados de verdade ----------
 const DEMO_ROTA=[[-39.580,-16.377],[-39.575,-16.330],[-39.590,-16.270],[-39.612,-16.200],[-39.630,-16.120],[-39.660,-16.040],[-39.730,-15.960],[-39.820,-15.880],[-39.930,-15.780],[-40.040,-15.640],[-40.130,-15.480],[-40.200,-15.350],[-40.248,-15.249]];
@@ -644,7 +665,7 @@ const ask=(t,withInput)=>new Promise(r=>{$('dlgTxt').textContent=t;$('dlgIn').st
 // "Entendi" cala aquele aviso até ele sumir e voltar. Avisos de informação falam uma vez só.
 const vozOn=()=>store.get('voz',true);
 function setVoz(on){store.set('voz',on);$('voz').checked=on;$('bVoz').classList.toggle('off',!on);$('vozOn').style.display=on?'':'none';$('vozOff').style.display=on?'none':'';if(!on)try{speechSynthesis.cancel()}catch(e){}}
-function speak(t,force){if(!(vozOn()||force)||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1.02;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function speak(t,force){if(force!=='conexao'||!vozOn()||!('speechSynthesis' in window))return;try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1.02;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 let toastT=null;
 function toast(t,falar){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),4500);if(falar)speak(t)}
 const INFO=new Set(['add','chk','perf','bt','okcar']);
@@ -678,7 +699,16 @@ function onText(t){buf+=t;if(buf.includes('>')&&waiter){const r=buf;buf='';const
 async function openSerial(port){
   if(!port){try{port=await navigator.serial.requestPort({allowedBluetoothServiceClassIds:[SPP],filters:[{bluetoothServiceClassId:SPP}]})}
     catch(e){if(e.name==='NotFoundError')throw e;port=await navigator.serial.requestPort()}}
-  try{await port.open({baudRate:38400})}catch(e){if(e.name!=='InvalidStateError')throw e;try{await port.close()}catch(x){}await port.open({baudRate:38400})}
+  // Abrir com paciência: adaptadores baratos (ELM327 v2.1) às vezes recusam a primeira tentativa
+  let ult=null;
+  for(let t=0;t<4;t++){
+    try{await port.open({baudRate:38400});ult=null;break}
+    catch(e){ult=e;log('Abrir adaptador, tentativa '+(t+1)+': '+e.name+' '+e.message);
+      if(e.name==='InvalidStateError'||e.name==='NetworkError'){try{await port.close()}catch(x){}}
+      else break;
+      if(t<3){setSt('abrindo o adaptador, tentativa '+(t+2)+' de 4','wait');await new Promise(r=>setTimeout(r,[1500,3000,5000][t]))}}
+  }
+  if(ult)throw ult;
   const w=port.writable.getWriter(),dec=new TextDecoder(),rd=port.readable.getReader();
   (async()=>{try{for(;;){const{value,done}=await rd.read();if(done)break;onText(dec.decode(value))}}catch(e){}lost()})();
   return{write:s=>w.write(new TextEncoder().encode(s)),close:async()=>{try{await rd.cancel();w.releaseLock();await port.close()}catch(e){}}};
@@ -830,7 +860,7 @@ async function carHandshake(){
   // CAN: fala só com o módulo do motor, para câmbio e outros módulos não misturarem as respostas
   if(/^[68]$/.test(proto))await send('ATSH7E0',1500);else if(/^[79]$/.test(proto))await send('ATSHDA10F1',1500);
   sup=await scanSupported('01','41');log('Sensores que o carro libera: '+[...sup].join(' '));
-  hideUnsupported();carOn=true;hsN=0;setSt('conectado ao carro','on');alerta('okcar','Conectado ao carro.');
+  hideUnsupported();carOn=true;hsN=0;setSt('conectado ao carro','on');alerta('okcar','Conectado ao carro.');speak('Conectado ao carro.','conexao');
   readStatus();setTimeout(maintAlert,4000);setTimeout(identifica,2500);return true;
 }
 function lost(){
@@ -852,12 +882,13 @@ async function tryAuto(){
 }
 async function stopAll(){userStop=true;clearTimeout(reconT);reconT=null;running=false;carOn=false;try{await io?.close()}catch(e){}io=null;setSt('desconectado','')}
 async function pairNew(){
+  if(connecting){toast('Aguarde, já estou conectando ao adaptador…');return}
   try{userStop=false;clearTimeout(reconT);reconT=null;if(running){running=false;try{await io?.close()}catch(e){}io=null}
     setSt('escolha o adaptador na janela do Chrome','wait');
     if('serial' in navigator){const i=await openSerial();await startSession(i,'Adaptador OBD2')}
     else if('bluetooth' in navigator){const i=await openBLE();await startSession(i,'Adaptador OBD2 (BLE)')}
     else setSt('abra no Chrome do Android','');
-  }catch(e){log('Erro: '+e.message);if(e.name!=='NotFoundError')erroCon('abrir',(e.name==='NetworkError'?'O Bluetooth não abriu o adaptador. Feche o CarScan e outros apps, e confira se o adaptador está ligado. ':'')+e.name+': '+e.message);setSt(e.name==='NotFoundError'?'nenhum adaptador escolhido':e.name==='NetworkError'?'não abriu: feche o CarScan e tente de novo':'não conectou: '+e.message,'');if(autoCon())schedRecon()}
+  }catch(e){log('Erro: '+e.message);if(e.name!=='NotFoundError')erroCon('abrir',(e.name==='NetworkError'?'O Bluetooth não abriu o adaptador depois de 4 tentativas. ':'')+e.name+': '+e.message);setSt(e.name==='NotFoundError'?'nenhum adaptador escolhido':e.name==='NetworkError'?'não abriu o adaptador: veja as dicas abaixo':'não conectou: '+e.message,'');if(autoCon())schedRecon()}
 }
 async function showBt(){
   let n=0;try{n=(await navigator.serial?.getPorts?.()||[]).length}catch(e){}
@@ -1574,7 +1605,7 @@ $('tvSair').onclick=async()=>{$('tv').classList.remove('on');clearInterval(tvT);
 
 // ---------- Perfil de uso e tamanho da letra ----------
 function aplicaPerfil(){const p=store.get('perfil','completo');document.body.classList.toggle('simples',p==='simples');$('perfil').value=p;
-  if(p==='simples'&&$('t-sensores').classList.contains('on'))document.querySelector('nav button[data-t=painel]').click()}
+  }
 function aplicaLetra(){const z=store.get('letra','1');$('letra').value=z;document.body.style.zoom=z}
 $('perfil').onchange=()=>{store.set('perfil',$('perfil').value);aplicaPerfil()};$('letra').onchange=()=>{store.set('letra',$('letra').value);aplicaLetra()};
 aplicaPerfil();aplicaLetra();
@@ -1635,6 +1666,28 @@ const GUIA=[
  ['Perfil simples','Em Mais → Jeito de usar dá para deixar o app mais simples (sem as ferramentas técnicas) e com a letra maior.']
 ];
 $('guiaBody').innerHTML=GUIA.map(([t,x])=>`<details class="card"><summary>${esc(t)}</summary><p style="font-size:16px;margin:10px 0 0">${esc(x)}</p></details>`).join('');
+
+// ---------- Ajuda (?) em cada parte do app ----------
+const HELP={
+ saude:['Nota de saúde','O app faz um diagnóstico do motor e dá uma nota de 0 a 100. Acima de 80 está bom. Entre 55 e 80 tem pontos de atenção. Abaixo de 55 tem problema para resolver. A nota vem dos códigos de falha, da luz da injeção, da bateria, da temperatura e dos sensores.'],
+ dtc:['O que encontramos','Cada cartão é um defeito que o módulo do carro guardou. A etiqueta diz se pode rodar. "Apareceu agora" quer dizer que foi uma vez só; "gravado" quer dizer que repetiu. Apagar a falha não conserta o defeito: se a causa continuar, ela volta.'],
+ motor:['Motor e elétrica','Temperatura do motor e tensão da bateria. Motor quente normal: de 85 a 100 °C. Bateria com motor ligado: de 13,5 a 14,6 V. Com motor desligado: acima de 12,4 V.'],
+ comb:['Combustível','O app calcula o consumo pelos sensores do motor, sem medir o tanque. Para ficar mais certo, use "Acertar o consumo" na área do mecânico, abastecendo de tanque cheio a tanque cheio.'],
+ viagem:['Esta viagem','Começa a contar quando o carro conecta: distância, tempo, consumo médio e quanto custou em combustível, pelo preço do litro que você colocou.'],
+ direcao:['Como foi a direção','Conta as aceleradas e freadas fortes e o tempo parado com o motor ligado. Quanto menos, menos combustível e menos desgaste.'],
+ cil:['Cilindros','Mostra se algum cilindro está falhando (falha de queima). Só funciona em carros que informam isso, geralmente os mais novos.'],
+ mon:['Monitores','São testes que o próprio módulo do carro faz sozinho. "Pronto" = testado. "Não pronto" é normal logo depois de apagar falhas ou desligar a bateria: depois de rodar alguns dias, eles ficam prontos.'],
+ ff:['Momento da falha','Como o motor estava no momento em que a luz da injeção acendeu: velocidade, rotação, temperatura. Ajuda o mecânico a entender a falha.'],
+ sens:['Todos os sensores','Tudo que o módulo do carro informa, ao vivo. Cada carro mostra uma quantidade diferente. Borda amarela ou vermelha = fora do normal.'],
+ km:['Quilometragem','Digite o que o painel marca. Depois o app soma sozinho o que você rodar com ele conectado. É com isso que ele avisa a troca de óleo e as revisões.'],
+ resumo:['Resumo','A última troca de óleo, a próxima, a última revisão e quanto você já gastou com manutenção.'],
+ ficha:['Ficha do carro','Óleo, fluidos, peças e medidas do seu carro. Se o modelo não estiver na lista, escolha na lista de todas as marcas ou toque em "Buscar ficha técnica".'],
+ placa:['Placa, IPVA e documentos','Com a placa, o app calcula os prazos do IPVA e do licenciamento na Bahia e avisa 30 dias antes. Os botões abrem os sites oficiais para pagar.'],
+ lembretes:['Lembretes','Cada item de manutenção com o prazo por quilômetro e por tempo. Verde = em dia, amarelo = chegando, vermelho = vencido. Toque em "Feito" quando trocar.']
+};
+document.querySelectorAll('[data-help]').forEach(el=>{const h=HELP[el.dataset.help];if(!h)return;const b=document.createElement('button');b.className='hq';b.type='button';b.textContent='?';b.setAttribute('aria-label','Ajuda: '+h[0]);b.onclick=e=>{e.preventDefault();e.stopPropagation();ajudaMostra(h)};el.appendChild(b)});
+function ajudaMostra(h){$('helpTit').textContent=h[0];$('helpTxt').textContent=h[1];$('helpSh').classList.add('on')}
+$('helpOk').onclick=()=>$('helpSh').classList.remove('on');$('helpSh').onclick=e=>{if(e.target.id==='helpSh')$('helpSh').classList.remove('on')};
 const abreGuia=()=>$('guia').classList.add('on');$('bAjuda').onclick=abreGuia;$('bGuia2').onclick=abreGuia;
 $('guiaClose').onclick=()=>$('guia').classList.remove('on');$('guia').onclick=e=>{if(e.target.id==='guia')$('guiaClose').onclick()};
 
