@@ -338,6 +338,12 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
     <div class="row"><button class="pri" id="bBak">Salvar cópia de segurança</button><label style="margin:0;flex:1"><span style="display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink)">Restaurar cópia</span><input type="file" id="fRest" accept=".json,application/json" style="display:none"></label></div>
     <p class="note" id="bakInfo"></p>
   </details>
+  <details class="card" id="garCard"><summary>Meus carros<span>trocar de carro</span></summary>
+    <p class="note">Trocou de carro? O app guarda tudo do carro atual (manutenções, viagens, avisos) e começa limpo com o novo. Nada é apagado, e dá para voltar.</p>
+    <div class="row"><button class="pri" id="bNovoCarro">Começar com outro carro</button></div>
+    <div class="list" id="garList"></div>
+    <p class="note" id="garInfo"></p>
+  </details>
   
 </section>
 </main>
@@ -563,7 +569,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
 // ---------- Banco de dados do app (IndexedDB, dentro do celular) ----------
 const DEMO=/[?&]demo/.test(location.search);const OUTRO=!DEMO&&/[?&]outro/.test(location.search);
 const DB=(()=>{
-  const mem=new Map(),pend=new Map();let db=null,timer=null;
+  const mem=new Map(),pend=new Map();let db=null,timer=null,trava=false;
   const open=()=>new Promise((res,rej)=>{const r=indexedDB.open(DEMO?'golBordoDemo':OUTRO?'golBordoOutro':'golBordo',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
   async function load(){
     if(OUTRO){try{indexedDB.deleteDatabase('golBordoOutro')}catch(e){}return} // teste: nada fica salvo, cada abertura é um carro novo
@@ -574,9 +580,14 @@ const DB=(()=>{
   function flush(){timer=null;if(!db||!pend.size)return;const keys=[...pend.keys()];pend.clear();try{const tx=db.transaction('kv','readwrite'),os=tx.objectStore('kv');for(const k of keys){mem.has(k)?os.put(mem.get(k),k):os.delete(k)}}catch(e){}}
   return{load,flush,
     get(k,d){return mem.has(k)?structuredClone(mem.get(k)):d},
-    set(k,v){mem.set(k,v);pend.set(k,1);if(!db&&!DEMO&&!OUTRO){try{localStorage.setItem('gol_'+k,JSON.stringify(v))}catch(e){}}else if(!timer)timer=setTimeout(flush,800)},
+    set(k,v){if(trava)return;mem.set(k,v);pend.set(k,1);if(!db&&!DEMO&&!OUTRO){try{localStorage.setItem('gol_'+k,JSON.stringify(v))}catch(e){}}else if(!timer)timer=setTimeout(flush,800)},
     all(){return Object.fromEntries(mem)},
-    async replaceAll(o){mem.clear();for(const[k,v]of Object.entries(o)){mem.set(k,v);pend.set(k,1)}if(db){await new Promise(r=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').clear();tx.oncomplete=r;tx.onerror=r})}flush()}};
+    // Troca todos os dados numa operação só: ou troca tudo, ou fica como estava. Depois trava até o app reabrir.
+    async replaceAll(o){if(!db)throw new Error('banco de dados fechado');clearTimeout(timer);timer=null;pend.clear();trava=true;
+      try{await new Promise((ok,no)=>{const tx=db.transaction('kv','readwrite'),os=tx.objectStore('kv');os.clear();for(const[k,v]of Object.entries(o))os.put(v,k);tx.oncomplete=ok;tx.onerror=tx.onabort=()=>no(tx.error)})}
+      catch(e){trava=false;for(const k of mem.keys())pend.set(k,1);throw e}
+      mem.clear();for(const[k,v]of Object.entries(o))mem.set(k,v);
+      try{for(const k of Object.keys(localStorage))if(k.startsWith('gol_'))localStorage.removeItem(k)}catch(e){}}};
 })();
 addEventListener('pagehide',()=>{DB.flush();try{io&&io.close()}catch(e){}});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')DB.flush()});
 DB.load().then(()=>{
@@ -702,7 +713,10 @@ async function openSerial(port){
   // Abrir com paciência: adaptadores baratos (ELM327 v2.1) às vezes recusam a primeira tentativa
   let ult=null;
   for(let t=0;t<4;t++){
-    try{await port.open({baudRate:38400});ult=null;break}
+    try{let tm;const ab=port.open({baudRate:38400});ab.catch(()=>{});
+      // Às vezes o Bluetooth fica preso sem responder: depois de 15 s o app desiste e tenta de novo
+      try{await Promise.race([ab,new Promise((_,no)=>{tm=setTimeout(()=>no(new DOMException('o adaptador demorou demais para abrir','NetworkError')),15000)})])}finally{clearTimeout(tm)}
+      ult=null;break}
     catch(e){ult=e;log('Abrir adaptador, tentativa '+(t+1)+': '+e.name+' '+e.message);
       if(e.name==='InvalidStateError'||e.name==='NetworkError'){try{await port.close()}catch(x){}}
       else break;
@@ -724,8 +738,8 @@ async function openBLE(){
   return{write:s=>wr.writeValue(new TextEncoder().encode(s)),close:async()=>{try{gatt.disconnect()}catch(e){}}};
 }
 // Um comando por vez (fila), para o painel e o check-up não brigarem
-function send(cmd,ms=3000){
-  ms=Math.round(ms*(1+0.5*ajuste().lento));
+function send(cmd,ms=3000,fixo=false){
+  if(!fixo)ms=Math.round(ms*(1+0.5*ajuste().lento)); // fixo: a procura do carro já tem o tempo certo, não estica
   const job=busy.then(()=>new Promise(async res=>{if(!io)return res('');buf='';
     const t=setTimeout(()=>{waiter=null;semResp++;if(semResp===4&&carOn){erroCon('sem_resposta','O carro parou de responder vários comandos seguidos ('+cmd+').');subirAjuste('respostas atrasadas')}res('')},ms);
     waiter=r=>{clearTimeout(t);semResp=0;const m=r.toUpperCase().match(/BUFFER FULL|CAN ERROR|BUS ERROR|BUS INIT:? *\.*ERROR|FB ERROR|DATA ERROR|<RX ERROR/);if(m){erroCon('erro_elm','O adaptador avisou: '+m[0]+' (comando '+cmd+').');if(/BUFFER FULL|CAN ERROR|BUS ERROR/.test(m[0]))subirAjuste(m[0])}res(r)};
@@ -845,13 +859,13 @@ async function startSession(newIo,nome){
 const PROTOS=[['6','CAN rápido'],['5','KWP rápido'],['4','KWP lento'],['3','ISO 9141'],['8','CAN 250'],['7','CAN 29 bits'],['9','CAN 29 bits 250'],['1','J1850 PWM'],['2','J1850 VPW']];
 let hsN=0,ultimaHs='';
 async function tryProto(p,ms){
-  const r=await send('ATSP'+p,2000);const first=await send('0100',ms);ultimaHs=first.replace(/\s+/g,' ').trim();log('ATSP'+p+' / 0100 → '+ultimaHs);
+  const r=await send('ATSP'+p,2000);const first=await send('0100',ms,true);ultimaHs=first.replace(/\s+/g,' ').trim();log('ATSP'+p+' / 0100 → '+ultimaHs);
   return bytesAfter(first,'4100')?first:null;
 }
 async function carHandshake(){
   hsN++;
   const salvo=store.get('protoOK',null);let ok=null;
-  if(salvo){setSt('procurando o carro (protocolo '+salvo+')','wait');ok=await tryProto(salvo,6000)}
+  if(salvo){setSt('procurando o carro (protocolo '+salvo+')','wait');ok=await tryProto(salvo,/^[345]$/.test(salvo)?10000:6000)}
   if(!ok){setSt('procurando o carro (automático, pode levar até 20 s)','wait');ok=await tryProto('0',20000)}
   if(!ok&&hsN%2===0){for(const [p,n] of PROTOS){if(!running)return false;if(p===salvo)continue;setSt('testando protocolo '+n,'wait');ok=await tryProto(p,p==='4'||p==='3'?12000:7000);if(ok)break}}
   if(!ok){if(hsN>=2){setSt('o carro não respondeu ao OBD2. Ignição ligada?','wait');if(hsN===2){erroCon('carro_nao_responde','Testou todos os protocolos e o carro não respondeu. Última resposta: '+(ultimaHs||'nada').slice(0,80));subirAjuste('carro não respondeu')}}await send('ATSP0',2000);return false}
@@ -1236,7 +1250,7 @@ $('bRec').onclick=()=>{if(rec){store.set('rec',rec.slice(-7200));$('recInfo').te
   rec=store.get('rec',[]);$('bRec').textContent='Parar gravação';$('recInfo').textContent=running?'Gravando…':'Vai gravar assim que conectar.'};
 $('bCsv').onclick=()=>{const r=rec||store.get('rec',[]);if(!r.length){$('recInfo').textContent='Ainda não tem nada gravado.';return}
   const csv='﻿Hora;'+REC_COLS.map(c=>c[1]).join(';')+'\n'+r.map(l=>l.map(v=>String(v).replace('.',',')).join(';')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='gol-gravacao-'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.csv';document.body.appendChild(a);a.click();a.remove()};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='a-bordo-gravacao-'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.csv';document.body.appendChild(a);a.click();a.remove()};
 $('bRecClr').onclick=async()=>{if(await ask('Apagar a gravação guardada?')){store.set('rec',[]);if(rec)rec=[];$('recInfo').textContent='Gravação apagada.'}};
 
 // ---------- Terminal ----------
@@ -1908,11 +1922,41 @@ async function showStorage(){
   $('dbInfo').textContent=t;
 }
 showStorage();
-$('bBak').onclick=()=>{DB.flush();const o={app:'gol-bordo',versao:1,data:new Date().toISOString(),dados:DB.all()};
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='gol-bordo-backup-'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();
+$('bBak').onclick=async()=>{DB.flush();const o={app:'gol-bordo',versao:1,data:new Date().toISOString(),dados:DB.all()};try{o.garagem=await GAR.all()}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='a-bordo-copia-'+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();
   DB.set('ultimoBackup',new Date().toLocaleString('pt-BR'));$('bakInfo').textContent='Cópia salva na pasta Downloads do celular.'};
 $('fRest').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='gol-bordo'||!o.dados)throw 0;
-  if(!await ask('Trocar todos os dados do app pelos dessa cópia?'))return;await DB.replaceAll(o.dados);$('bakInfo').textContent='Cópia restaurada. Reabrindo…';setTimeout(()=>location.reload(),800)}catch(x){$('bakInfo').textContent='Esse arquivo não é uma cópia do app.'}e.target.value=''};
+  if(!await ask('Trocar todos os dados do app pelos dessa cópia?'))return;{const tem=new Set((await GAR.all()).map(c=>c.quando+c.nome));for(const c of o.garagem||[])if(!tem.has(c.quando+c.nome)){delete c.id;await GAR.add(c)}}await stopAll();await DB.replaceAll(o.dados);$('bakInfo').textContent='Cópia restaurada. Reabrindo…';setTimeout(()=>location.reload(),800)}catch(x){$('bakInfo').textContent='Esse arquivo não é uma cópia do app.'}e.target.value=''};
+// ---------- Meus carros: guarda o carro atual num banco à parte e troca ----------
+const GAR=(()=>{
+  const abre=()=>new Promise((ok,no)=>{const r=indexedDB.open('aBordoGaragem',1);r.onupgradeneeded=()=>r.result.createObjectStore('carros',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+  const faz=async(modo,f)=>{const b=await abre();try{return await new Promise((ok,no)=>{const tx=b.transaction('carros',modo),r=f(tx.objectStore('carros'));tx.oncomplete=()=>ok(r.result);tx.onerror=tx.onabort=()=>no(tx.error)})}finally{b.close()}};
+  return{add:c=>faz('readwrite',s=>s.add(c)),all:()=>faz('readonly',s=>s.getAll()),get:id=>faz('readonly',s=>s.get(id)),del:id=>faz('readwrite',s=>s.delete(id))}})();
+// O que é da pessoa e do celular, e não do carro: continua igual quando troca
+const COMUNS=['voz','net','netUse','perfil','letra','hudMir','autoCon','autoMap','tvVista','uf','adapter','price','precoOk','tMax','vLim','gA','gB','ultimoBackup'];
+async function guardaAtual(){
+  const dados=DB.all();if(!dados.veic&&!(dados.sv||[]).length&&!(dados.tot?.km>0))return null;
+  const c={nome:document.querySelector('header h1').textContent||'Meu carro',quando:new Date().toLocaleString('pt-BR'),dados,erros:lerErros(),ajuste:ajuste()};
+  const id=await GAR.add(c),lido=await GAR.get(id);
+  if(!lido||JSON.stringify(lido.dados)!==JSON.stringify(dados))throw new Error('a cópia não conferiu');
+  return id}
+let trocando=false;
+async function trocaCarro(alvo){
+  if(trocando)return;trocando=true;$('garInfo').textContent='Guardando o carro atual…';
+  try{await stopAll();const atual=DB.all(),comuns={};for(const k of COMUNS)if(k in atual)comuns[k]=atual[k];
+    if(atual.docs?.cnh)comuns.docs={cnh:atual.docs.cnh};
+    await guardaAtual();
+    await DB.replaceAll(alvo?{...alvo.dados,...comuns,docs:{...alvo.dados.docs,...comuns.docs}}:comuns);
+    try{localStorage.setItem(ERR_K,JSON.stringify(alvo?.erros||[]));localStorage.setItem(AJ_K,JSON.stringify(alvo?.ajuste||{lento:0}))}catch(e){}
+    if(alvo)await GAR.del(alvo.id).catch(()=>{});
+    $('garInfo').textContent='Pronto. Reabrindo…';setTimeout(()=>location.reload(),600)
+  }catch(e){trocando=false;$('garInfo').textContent='Não consegui guardar, então não limpei nada. ('+e.message+')'}}
+async function showGar(){
+  let l=[];try{l=await GAR.all()}catch(e){}
+  $('garList').innerHTML=l.length?l.slice().reverse().map(c=>`<div><b>${esc(c.nome)}</b><div class="tip">Guardado em ${esc(c.quando)} · ${(c.dados.sv||[]).length} manutenções · ${(c.dados.hist||[]).length} viagens</div><button data-gar="${c.id}" style="margin-top:6px">Voltar para este carro</button></div>`).join(''):'<p class="note">Nenhum carro guardado ainda.</p>';
+  document.querySelectorAll('[data-gar]').forEach(b=>b.onclick=async()=>{const c=l.find(x=>x.id===+b.dataset.gar);if(c&&await ask('Voltar para '+c.nome+'? O carro atual fica guardado.'))trocaCarro(c)})}
+$('bNovoCarro').onclick=async()=>{if(await ask('Começar com outro carro? Tudo do carro atual fica guardado em "Meus carros", e o app abre limpo para o novo.'))trocaCarro(null)};
+if(DEMO||OUTRO)$('garCard').style.display='none';else showGar();
 {const u=store.get('ultimoBackup',null);$('bakInfo').textContent=u?'Última cópia: '+u:'Nenhuma cópia feita ainda.'}
 });
 </script>
