@@ -1,0 +1,578 @@
+{
+ "versao": 1,
+ "data": "2026-12-30",
+ "carros": {
+  "ford-ka-10-3c": {
+   "nome": "Ford Ka 1.0 3 cilindros",
+   "anos": "2015 a 2021",
+   "motor": "1.0 12V Ti-VCT Flex",
+   "disp": 0.997,
+   "tanque": 51.6,
+   "comb": "Flex (gasolina e etanol)",
+   "fab": "Ford",
+   "re": "^ford ka .*1 0",
+   "nao": "8v|zetec|1 0i|mpi",
+   "de": 2014,
+   "ate": 2021,
+   "busca": {
+    "oleo": "óleo 5W20 WSS-M2C948-B 4 litros"
+   },
+   "itens": {
+    "oleo": {
+     "km": 10000,
+     "mo": 12,
+     "obs": "Em uso pesado (trechos curtos, poeira, anda e para), troque a cada 5 mil km ou 3 meses."
+    },
+    "correia": {
+     "nome": "Correia dentada banhada a óleo",
+     "km": 240000,
+     "mo": 0,
+     "obs": "Este motor usa correia dentada que trabalha dentro do óleo. Óleo errado pode estragar a correia: use só o que o manual pede e não atrase a troca."
+    },
+    "velas": {
+     "km": 40000,
+     "mo": 0
+    },
+    "ar": {
+     "km": 40000,
+     "mo": 0,
+     "obs": "Em estrada de terra, na metade."
+    },
+    "comb": {
+     "km": 10000,
+     "mo": 6
+    },
+    "freio": {
+     "km": 0,
+     "mo": 24
+    }
+   },
+   "fontes": [
+    "https://omecanico.com.br/qual-e-o-oleo-correto-para-o-ford-ka-5w-20-ou-5w-30/",
+    "https://omecanico.com.br/262-raio-x-ford-ka/"
+   ],
+   "ficha": [
+    [
+     "Óleo do motor",
+     "4 litros com o filtro. Ano 2018 em diante: só SAE 5W-20, norma Ford WSS-M2C948-B. Anos 2015 a 2017: SAE 5W-20 (WSS-M2C948-A ou B) ou SAE 5W-30 (WSS-M2C913-C ou D).",
+     "oleo",
+     "Este motor usa correia dentada que trabalha dentro do óleo. Óleo errado pode estragar a correia: use só o que o manual pede e não atrase a troca."
+    ],
+    [
+     "Correia dentada",
+     "Banhada a óleo. Troca prevista com 240 mil km, se o óleo sempre foi o certo."
+    ],
+    [
+     "Óleo do câmbio",
+     "Câmbio manual: cerca de 2,1 litros, SAE 75W-85.",
+     "cambio"
+    ],
+    [
+     "Líquido de arrefecimento",
+     "Cerca de 5,5 litros no sistema. Primeira troca com 160 mil km ou 6 anos. O tipo certo está no manual.",
+     "arref"
+    ],
+    [
+     "Fluido de freio",
+     "DOT 4 LV. Trocar a cada 2 anos.",
+     "freio"
+    ],
+    [
+     "Velas",
+     "Trocar a cada 40 mil km.",
+     "velas"
+    ],
+    [
+     "Pneus",
+     "A medida está escrita na lateral do pneu, e a calibragem certa na etiqueta da porta ou na tampa do tanque.",
+     "pneus"
+    ]
+   ]
+  },
+  "hb20-10": {
+   "nome": "Hyundai HB20 1.0",
+   "anos": "2012 em diante",
+   "motor": "1.0 12V Kappa, 3 cilindros, Flex",
+   "disp": 0.998,
+   "comb": "Flex (gasolina e etanol)",
+   "fab": "Hyundai",
+   "re": "hyundai hb20.*1 0",
+   "nao": "\\btb\\b|turbo",
+   "de": 2012,
+   "busca": {
+    "oleo": "óleo 5W30 ACEA A5 Hyundai HB20 1.0"
+   },
+   "itens": {
+    "oleo": {
+     "km": 10000,
+     "mo": 12,
+     "obs": "A cada 10 mil km. Em uso pesado, o manual costuma mandar trocar antes: confira."
+    },
+    "correia": {
+     "nome": "Comando do motor: correia ou corrente (confirmar)",
+     "km": 0,
+     "mo": 0,
+     "obs": "Não é correia banhada a óleo. Confirme no manual se tem prazo de troca."
+    }
+   },
+   "fontes": [
+    "https://omecanico.com.br/guia-de-lubrificacao-para-hyundai-hb20-motores-aspirado-e-turbo/",
+    "https://omecanico.com.br/qual-o-oleo-e-filtros-corretos-do-hyundai-hb20-1-0-kappa-e-1-0-tgdi/"
+   ],
+   "ficha": [
+    [
+     "Óleo do motor",
+     "SAE 5W-30, API SL ou superior, ACEA A5 ou superior. Cerca de 2,9 litros. Confira o nível na vareta.",
+     "oleo"
+    ],
+    [
+     "Filtros (código original)",
+     "Óleo 2630002503, ar 281131Y100, combustível 319801S000.",
+     "filtros"
+    ],
+    [
+     "Óleo do câmbio",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Líquido de arrefecimento",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Fluido de freio",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Velas",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Pneus",
+     "A medida está escrita na lateral do pneu, e a calibragem certa na etiqueta da porta ou na tampa do tanque.",
+     "pneus"
+    ]
+   ]
+  },
+  "hb20-10t": {
+   "nome": "Hyundai HB20 1.0 Turbo",
+   "anos": "2012 em diante",
+   "motor": "1.0 TGDI Kappa turbo, 3 cilindros, Flex",
+   "disp": 0.998,
+   "comb": "Flex (gasolina e etanol)",
+   "fab": "Hyundai",
+   "re": "hyundai hb20.*1 0.*(\\btb\\b|turbo)",
+   "nao": "",
+   "de": 2012,
+   "busca": {
+    "oleo": "óleo 5W30 ACEA A5 Hyundai HB20 1.0 Turbo"
+   },
+   "itens": {
+    "oleo": {
+     "km": 10000,
+     "mo": 12,
+     "obs": "A cada 10 mil km. Em uso pesado, o manual costuma mandar trocar antes: confira."
+    },
+    "correia": {
+     "nome": "Comando do motor: correia ou corrente (confirmar)",
+     "km": 0,
+     "mo": 0,
+     "obs": "Não é correia banhada a óleo. Confirme no manual se tem prazo de troca."
+    }
+   },
+   "fontes": [
+    "https://omecanico.com.br/guia-de-lubrificacao-para-hyundai-hb20-motores-aspirado-e-turbo/",
+    "https://omecanico.com.br/qual-o-oleo-e-filtros-corretos-do-hyundai-hb20-1-0-kappa-e-1-0-tgdi/"
+   ],
+   "ficha": [
+    [
+     "Óleo do motor",
+     "SAE 5W-30, API SL ou superior, ACEA A5 ou superior. Cerca de 3,5 litros. Confira o nível na vareta.",
+     "oleo"
+    ],
+    [
+     "Filtros (código original)",
+     "Óleo 2630002503, ar 28113BX100, combustível 7630056AA (câmbio automático).",
+     "filtros"
+    ],
+    [
+     "Óleo do câmbio",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Líquido de arrefecimento",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Fluido de freio",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Velas",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Pneus",
+     "A medida está escrita na lateral do pneu, e a calibragem certa na etiqueta da porta ou na tampa do tanque.",
+     "pneus"
+    ]
+   ]
+  },
+  "hb20-16": {
+   "nome": "Hyundai HB20 1.6",
+   "anos": "2012 em diante",
+   "motor": "1.6 16V Gamma Flex",
+   "disp": 1.6,
+   "comb": "Flex (gasolina e etanol)",
+   "fab": "Hyundai",
+   "re": "hyundai hb20.*1 6",
+   "nao": "",
+   "de": 2012,
+   "busca": {
+    "oleo": "óleo 5W30 ACEA A5 Hyundai HB20 1.6"
+   },
+   "itens": {
+    "oleo": {
+     "km": 10000,
+     "mo": 12,
+     "obs": "A cada 10 mil km. Em uso pesado, o manual costuma mandar trocar antes: confira."
+    }
+   },
+   "fontes": [
+    "https://omecanico.com.br/guia-de-lubrificacao-para-hyundai-hb20-motores-aspirado-e-turbo/"
+   ],
+   "ficha": [
+    [
+     "Óleo do motor",
+     "SAE 5W-30, API SL ou superior, ACEA A5 ou superior. Cerca de 3,6 litros. Confira o nível na vareta.",
+     "oleo"
+    ],
+    [
+     "Óleo do câmbio",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Líquido de arrefecimento",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Fluido de freio",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Velas",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Pneus",
+     "A medida está escrita na lateral do pneu, e a calibragem certa na etiqueta da porta ou na tampa do tanque.",
+     "pneus"
+    ]
+   ]
+  },
+  "onix-g1-10": {
+   "nome": "Chevrolet Onix 1.0 (1ª geração)",
+   "anos": "2012 a 2022",
+   "motor": "1.0 8V SPE/4 Flex",
+   "disp": 1,
+   "comb": "Flex (gasolina e etanol)",
+   "fab": "Chevrolet",
+   "re": "chevrolet onix.*1 0.*(8v|power)",
+   "nao": "12v|\\btb\\b|turbo",
+   "de": 2012,
+   "ate": 2022,
+   "busca": {
+    "oleo": "óleo SAE 5W-30 sintético Chevrolet Onix 1.0 (1ª geração)"
+   },
+   "itens": {},
+   "fontes": [
+    "https://omecanico.com.br/veja-o-oleo-e-filtro-corretos-da-linha-chevrolet-onix-1a-e-2a-geracoes/"
+   ],
+   "ficha": [
+    [
+     "Óleo do motor",
+     "SAE 5W-30 sintético, API SN. A quantidade não está confirmada: veja no manual e confira na vareta.",
+     "oleo",
+     ""
+    ],
+    [
+     "Filtro de óleo",
+     "Código original 88905845. Trocar junto com o óleo, toda vez.",
+     "filtros"
+    ],
+    [
+     "Óleo do câmbio",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Líquido de arrefecimento",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Fluido de freio",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Velas",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Pneus",
+     "A medida está escrita na lateral do pneu, e a calibragem certa na etiqueta da porta ou na tampa do tanque.",
+     "pneus"
+    ]
+   ]
+  },
+  "onix-g1-14": {
+   "nome": "Chevrolet Onix 1.4 (1ª geração)",
+   "anos": "2012 a 2020",
+   "motor": "1.4 8V SPE/4 Flex",
+   "disp": 1.4,
+   "comb": "Flex (gasolina e etanol)",
+   "fab": "Chevrolet",
+   "re": "chevrolet onix.*1 4",
+   "nao": "",
+   "de": 2012,
+   "ate": 2020,
+   "busca": {
+    "oleo": "óleo SAE 5W-30 sintético Chevrolet Onix 1.4 (1ª geração)"
+   },
+   "itens": {},
+   "fontes": [
+    "https://omecanico.com.br/veja-o-oleo-e-filtro-corretos-da-linha-chevrolet-onix-1a-e-2a-geracoes/"
+   ],
+   "ficha": [
+    [
+     "Óleo do motor",
+     "SAE 5W-30 sintético, API SN. A quantidade não está confirmada: veja no manual e confira na vareta.",
+     "oleo",
+     ""
+    ],
+    [
+     "Filtro de óleo",
+     "Código original 88905845. Trocar junto com o óleo, toda vez.",
+     "filtros"
+    ],
+    [
+     "Óleo do câmbio",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Líquido de arrefecimento",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Fluido de freio",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Velas",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Pneus",
+     "A medida está escrita na lateral do pneu, e a calibragem certa na etiqueta da porta ou na tampa do tanque.",
+     "pneus"
+    ]
+   ]
+  },
+  "onix-g2-10": {
+   "nome": "Chevrolet Onix 1.0 (2ª geração)",
+   "anos": "2019 em diante",
+   "motor": "1.0 12V, 3 cilindros, sem turbo",
+   "disp": 1,
+   "comb": "Flex (gasolina e etanol)",
+   "fab": "Chevrolet",
+   "re": "chevrolet onix.*1 0.*12v",
+   "nao": "\\btb\\b|turbo",
+   "de": 2019,
+   "busca": {
+    "oleo": "óleo SAE 0W-20 sintético Chevrolet Onix 1.0 (2ª geração)"
+   },
+   "itens": {
+    "correia": {
+     "nome": "Correia dentada banhada a óleo",
+     "km": 0,
+     "mo": 0,
+     "obs": "Este motor usa correia dentada que trabalha dentro do óleo. Óleo errado pode estragar a correia: use só o que o manual pede e não atrase a troca. O prazo certo está no manual."
+    }
+   },
+   "fontes": [
+    "https://omecanico.com.br/veja-o-oleo-e-filtro-corretos-da-linha-chevrolet-onix-1a-e-2a-geracoes/"
+   ],
+   "ficha": [
+    [
+     "Óleo do motor",
+     "SAE 0W-20 sintético, API SP, Dexos 1 Gen3. A quantidade não está confirmada: veja no manual e confira na vareta.",
+     "oleo",
+     "Este motor usa correia dentada que trabalha dentro do óleo. Óleo errado pode estragar a correia: use só o que o manual pede e não atrase a troca."
+    ],
+    [
+     "Filtro de óleo",
+     "Código original 25206966. Trocar junto com o óleo, toda vez.",
+     "filtros"
+    ],
+    [
+     "Óleo do câmbio",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Líquido de arrefecimento",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Fluido de freio",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Velas",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Pneus",
+     "A medida está escrita na lateral do pneu, e a calibragem certa na etiqueta da porta ou na tampa do tanque.",
+     "pneus"
+    ]
+   ]
+  },
+  "onix-g2-10t": {
+   "nome": "Chevrolet Onix 1.0 Turbo (2ª geração)",
+   "anos": "2019 em diante",
+   "motor": "1.0 12V turbo, 3 cilindros",
+   "disp": 1,
+   "comb": "Flex (gasolina e etanol)",
+   "fab": "Chevrolet",
+   "re": "chevrolet onix.*1 0.*(\\btb\\b|turbo)",
+   "nao": "",
+   "de": 2019,
+   "busca": {
+    "oleo": "óleo SAE 5W-30 sintético Chevrolet Onix 1.0 Turbo (2ª geração)"
+   },
+   "itens": {
+    "correia": {
+     "nome": "Correia dentada banhada a óleo",
+     "km": 0,
+     "mo": 0,
+     "obs": "Este motor usa correia dentada que trabalha dentro do óleo. Óleo errado pode estragar a correia: use só o que o manual pede e não atrase a troca. O prazo certo está no manual."
+    }
+   },
+   "fontes": [
+    "https://omecanico.com.br/veja-o-oleo-e-filtro-corretos-da-linha-chevrolet-onix-1a-e-2a-geracoes/"
+   ],
+   "ficha": [
+    [
+     "Óleo do motor",
+     "SAE 5W-30 sintético, API SP, Dexos 1 Gen3. A quantidade não está confirmada: veja no manual e confira na vareta.",
+     "oleo",
+     "Este motor usa correia dentada que trabalha dentro do óleo. Óleo errado pode estragar a correia: use só o que o manual pede e não atrase a troca."
+    ],
+    [
+     "Filtro de óleo",
+     "Código original 25206966. Trocar junto com o óleo, toda vez.",
+     "filtros"
+    ],
+    [
+     "Óleo do câmbio",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Líquido de arrefecimento",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Fluido de freio",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Velas",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Pneus",
+     "A medida está escrita na lateral do pneu, e a calibragem certa na etiqueta da porta ou na tampa do tanque.",
+     "pneus"
+    ]
+   ]
+  },
+  "logan-16-8v": {
+   "nome": "Renault Logan 1.6 8V",
+   "anos": "2013 em diante",
+   "motor": "1.6 8V Hi-Power Flex",
+   "disp": 1.6,
+   "comb": "Flex (gasolina e etanol)",
+   "fab": "Renault",
+   "re": "renault logan.*1 6 8v",
+   "nao": "",
+   "de": 2013,
+   "busca": {
+    "oleo": "óleo 5W40 API SL Logan 1.6 8V"
+   },
+   "itens": {
+    "oleo": {
+     "km": 10000,
+     "mo": 12,
+     "obs": "Em uso pesado, na metade."
+    },
+    "correia": {
+     "km": 60000,
+     "mo": 0,
+     "obs": "Junto com a correia de acessórios e as polias. Em uso pesado, na metade."
+    },
+    "velas": {
+     "km": 40000,
+     "mo": 0
+    },
+    "ar": {
+     "km": 20000,
+     "mo": 0
+    },
+    "freio": {
+     "km": 80000,
+     "mo": 48
+    },
+    "agua": {
+     "km": 80000,
+     "mo": 48
+    }
+   },
+   "fontes": [
+    "https://omecanico.com.br/raio-x-renault-novo-logan-dynamique-1-6-2016/"
+   ],
+   "ficha": [
+    [
+     "Óleo do motor",
+     "SAE 5W-40 ou 10W-40, API SL ou superior. 3,3 litros com o filtro.",
+     "oleo"
+    ],
+    [
+     "Correia dentada",
+     "Trocar a cada 60 mil km, com a correia de acessórios e as polias.",
+     "correia"
+    ],
+    [
+     "Óleo do câmbio",
+     "Não achei dado confirmado para este carro. Confira no manual (botão \"Achar o manual\" aqui em cima)."
+    ],
+    [
+     "Líquido de arrefecimento",
+     "Primeira troca com 80 mil km ou 4 anos. O tipo certo está no manual.",
+     "arref"
+    ],
+    [
+     "Fluido de freio",
+     "Trocar a cada 80 mil km ou 4 anos. O tipo está na tampa do reservatório.",
+     "freio"
+    ],
+    [
+     "Velas",
+     "Trocar a cada 40 mil km.",
+     "velas"
+    ],
+    [
+     "Pneus",
+     "A medida está escrita na lateral do pneu, e a calibragem certa na etiqueta da porta ou na tampa do tanque.",
+     "pneus"
+    ]
+   ]
+  }
+ }
+}

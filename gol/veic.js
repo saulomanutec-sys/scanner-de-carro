@@ -13,7 +13,7 @@ window.MARCAS={
  correia:'Continental (Contitech), Gates, Dayco.'
 };
 window.VEIC={
- 'gol-g4-10':{nome:'VW Gol G4 1.0 Flex',anos:'2008 a 2014',motor:'1.0 8V EA111 Total Flex',disp:0.999,tanque:55,comb:'Flex (gasolina e etanol)',fab:'Volkswagen',match:['gol','1 0'],de:2008,ate:2014,busca:{oleo:'óleo 5W40 VW 502 00 4 litros',cambio:'óleo câmbio 75W80 GL-4 2 litros',arref:'aditivo radiador G12 rosa pronto para uso',pneu:'pneu 175/70 R13'},
+ 'gol-g4-10':{nome:'VW Gol G4 1.0 Flex',anos:'2008 a 2014',motor:'1.0 8V EA111 Total Flex',disp:0.999,tanque:55,comb:'Flex (gasolina e etanol)',fab:'Volkswagen',match:['gol','1 0'],nao:'novo|12v|16v',de:2008,ate:2014,busca:{oleo:'óleo 5W40 VW 502 00 4 litros',cambio:'óleo câmbio 75W80 GL-4 2 litros',arref:'aditivo radiador G12 rosa pronto para uso',pneu:'pneu 175/70 R13'},
   marcas:{oleo:'Volkswagen Maxi Performance (original), Shell Helix, Mobil, Castrol, Petronas Syntium. Sempre com "VW 502 00" escrito no rótulo.',arref:'Volkswagen G12 original, Paraflu, Delphi. Use a mesma cor que já está no reservatório.',freio:'Bosch, Varga TRW, Volkswagen original.'},
   ficha:[
    ['Óleo do motor','SAE 5W-40 sintético, norma VW 502 00. Compre 4 litros com o filtro (sobra um pouco para completar). Confira na vareta: entre o mínimo e o máximo.','oleo',
@@ -58,3 +58,6 @@ window.vinInfo=function(vin){
 // Acha o modelo pelo chassi. Volta a chave do modelo ou null.
 window.idVeic=function(vin){if(!vin)return null;for(const [k,v] of Object.entries(window.VEIC))if((v.vin||[]).some(p=>vin.startsWith(p)))return k;return null};
 window.marcaDe=function(v,k){return (v&&v.marcas&&v.marcas[k])||window.MARCAS[k]||''};
+
+// Acha a ficha pelo nome da FIPE (já sem acento) e pelo ano
+window.achaFicha=function(nn,ano){return Object.entries(window.VEIC).find(([k,v])=>(v.re?new RegExp(v.re).test(nn):v.match&&v.match.every(w=>nn.includes(w)))&&!(v.nao&&new RegExp(v.nao).test(nn))&&(!v.de||!ano||ano>=v.de)&&(!v.ate||!ano||ano<=v.ate))?.[0]||null};

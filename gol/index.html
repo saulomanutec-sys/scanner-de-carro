@@ -25,9 +25,9 @@ a.lk{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;borde
 body.simples .tec{display:none!important}body.simples nav{grid-template-columns:repeat(4,1fr)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="dtc.js?v=29"></script>
-<script src="comp.js?v=29"></script>
-<script src="veic.js?v=29"></script>
+<script src="dtc.js?v=31"></script>
+<script src="comp.js?v=31"></script>
+<script src="veic.js?v=31"></script>
 <style>.hq{width:26px;height:26px;min-height:26px;padding:0;border-radius:50%;font-size:14px;font-weight:800;margin-left:8px;vertical-align:middle;background:var(--card2);color:var(--acc);border:1px solid var(--line)}</style>
 </head>
 <body>
@@ -380,7 +380,7 @@ details.card>summary span{font-weight:400;font-size:13px;color:var(--mute);margi
   <div class="card"><h3 data-help="ficha">Ficha do carro</h3>
     <div id="fichaTop"></div>
     <div class="list" id="ficha"></div>
-    <p class="note">As informações vêm do manual do fabricante. Na dúvida, confira no manual do seu carro ou com o mecânico de confiança.</p>
+    <p class="note">Antes de comprar óleo ou peça, confira no manual do seu carro ou com o mecânico de confiança.</p>
   </div>
   <div class="card"><h3 data-help="placa">Placa, IPVA e documentos</h3>
     <div class="grid" style="grid-template-columns:minmax(0,1fr) 86px"><input id="plIn" placeholder="Placa (ex.: ABC1D23)" autocapitalize="characters" maxlength="8"><select id="plUf" aria-label="Estado"><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></div>
@@ -965,12 +965,14 @@ function calc(dt){
   extras(dt,rpm,spd,tps,Lph);
   showTrip();
 }
-// marcha estimada (relação km/h por 1000 RPM do Gol 1.0 com pneu 175/70 R13), direção e gravação
+// marcha estimada: a relação de marchas é do Gol 1.0, então nos outros carros não aparece. Direção e gravação
 const GEARS=[6.4,11.4,17.2,22.9,27.7];let prevSpd=null,lastEv=0,lastRec=0,kmlNowV=null;
 const hist={};const HN=180;
 function extras(dt,rpm,spd,tps,Lph){
   let g='--';
-  if(rpm>600&&spd>4){const r=spd/(rpm/1000);let best=-1,err=1;GEARS.forEach((x,i)=>{const e=Math.abs(r-x)/x;if(e<err){err=e;best=i}});g=err<0.15?(best+1)+'ª':'N'}
+  const temMarcha=DEMO||store.get('veic','')==='gol-g4-10';
+  if(!temMarcha)g=rpm>0&&spd<=4?'Parado':'--';
+  else if(rpm>600&&spd>4){const r=spd/(rpm/1000);let best=-1,err=1;GEARS.forEach((x,i)=>{const e=Math.abs(r-x)/x;if(e<err){err=e;best=i}});g=err<0.15?(best+1)+'ª':'N'}
   else if(rpm>0&&spd<=4)g='Parado';
   $('gear').textContent=g;
   const now=performance.now();
@@ -1263,15 +1265,25 @@ $('bHud').onclick=async()=>{$('hud').classList.add('on');$('hud').classList.togg
 $('hud').onclick=async()=>{$('hud').classList.remove('on');try{await document.exitFullscreen?.()}catch(e){}};
 
 // ---------- Manutenção e revisão ----------
-const ITENS=[['oleo','Troca de óleo e filtro de óleo',5000,6],['rev','Revisão geral do motor',10000,12],['ar','Filtro de ar',10000,12],['comb','Filtro de combustível',10000,12],['cabine','Filtro de cabine (ar-condicionado)',10000,12],
+const ITENS_BASE=[['oleo','Troca de óleo e filtro de óleo',5000,6],['rev','Revisão geral do motor',10000,12],['ar','Filtro de ar',10000,12],['comb','Filtro de combustível',10000,12],['cabine','Filtro de cabine (ar-condicionado)',10000,12],
  ['velas','Velas de ignição',20000,24],['cabos','Cabos de vela',40000,48],['correia','Correia dentada e tensor',50000,48],['agua','Água e aditivo do radiador',40000,24],['freio','Fluido de freio',0,24],
  ['pastilha','Pastilhas e discos de freio (conferir)',10000,12],['alinh','Alinhamento e balanceamento',10000,12],['pneus','Pneus (rodízio e calibragem)',10000,6],['embr','Embreagem (conferir)',30000,24],['bat','Bateria (testar)',0,12],['corr','Correia do alternador',30000,24],['limp','Limpeza de bicos e TBI',20000,24]];
+let ITENS=ITENS_BASE.map(x=>x.slice());
+// Cada carro tem seus prazos. Sem dado confirmado, vale a sugestão geral, e a tela avisa.
+function montaItens(){const k=store.get('veic',''),v=VEIC[k],proprio=k==='gol-g4-10'||k==='palio-fire-10';
+  ITENS=ITENS_BASE.map(([id,n,km,mo])=>{const x=v?.itens?.[id];
+    if(x)return[id,x.nome||n,x.km??km,x.mo??mo,x.obs||'','manual'];
+    if(proprio)return[id,n,km,mo,'',''];
+    if(id==='correia')return[id,'Correia dentada ou corrente (confirmar)',km,mo,'Tem carro com correia, com corrente ou com correia banhada a óleo. Confirme no manual qual é o seu e o prazo.','geral'];
+    if(id==='cabos')return[id,'Cabos de vela (se o carro tiver)',km,mo,'','geral'];
+    return[id,n,km,mo,'','geral']});
+  const s=$('svTipo'),at=s.value;s.innerHTML=ITENS.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')+'<option value="outro">Outro serviço</option>';if(at)s.value=at}
 let mt=store.get('mt',{});let sv=store.get('sv',[]);let odoBase=store.get('odoBase',null);
 const odoNow=()=>odoBase==null?null:Math.round(odoBase+tot.km);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dBR=s=>{if(!s)return'';const[y,m,d]=s.split('-');return`${d}/${m}/${y}`};
 const monthsSince=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);const a=new Date(y,m-1,d),b=new Date();return(b-a)/(30.44*864e5)};
-$('svTipo').innerHTML=ITENS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')+'<option value="outro">Outro serviço</option>';
+montaItens();
 $('svData').value=today();
 function itemStatus([k,n,km,mo]){
   const it=mt[k]||{},o=odoNow();if(it.km==null&&!it.data)return{pct:null,txt:'Ainda não registrado',c:''};
@@ -1285,12 +1297,12 @@ function itemStatus([k,n,km,mo]){
 function showMaint(){
   const o=odoNow();$('odo').innerHTML=(o!=null?fmt(o):'--')+'<small> km</small>';
   $('mList').innerHTML=ITENS.map(I=>{const s=itemStatus(I);const lim=[I[2]?fmt(I[2])+' km':'',I[3]?I[3]+' meses':''].filter(Boolean).join(' ou ');
-    return`<div class="mt"><div><b>${I[1]}</b><div class="tip">A cada ${lim}. ${esc(s.txt)}</div><button class="mini" data-preco="${esc(I[1])}">Ver preço</button></div><button data-fiz="${I[0]}">Fiz hoje</button>${s.pct!=null?`<div class="bar"><i style="width:${Math.min(s.pct,1)*100}%;background:var(--${s.c==='b'?'bad':s.c==='w'?'warn':'ok'})"></i></div>`:''}</div>`}).join('');
+    return`<div class="mt"><div><b>${I[1]}</b><div class="tip">${lim?(I[5]==='geral'?'Sugestão geral: a cada ':'A cada ')+lim:'Prazo: veja no manual'}. ${esc(s.txt)}</div>${I[4]?`<div class="tip">${esc(I[4])}</div>`:''}<button class="mini" data-preco="${esc(I[1])}">Ver preço</button></div><button data-fiz="${I[0]}">Fiz hoje</button>${s.pct!=null?`<div class="bar"><i style="width:${Math.min(s.pct,1)*100}%;background:var(--${s.c==='b'?'bad':s.c==='w'?'warn':'ok'})"></i></div>`:''}</div>`}).join('');
   document.querySelectorAll('[data-fiz]').forEach(b=>b.onclick=async()=>{const k=b.dataset.fiz,nm=ITENS.find(i=>i[0]===k)[1];if(!await ask(`Registrar "${nm}" feito hoje${odoNow()!=null?' com '+fmt(odoNow())+' km':''}?`))return;
     mt[k]={km:odoNow(),data:today()};store.set('mt',mt);sv.push({tipo:k,nome:nm,data:today(),km:odoNow(),desc:'',val:0,of:''});store.set('sv',sv);showMaint()});
   const oil=mt.oleo,rev=mt.rev;
   $('hOil').textContent=oil?(oil.data?dBR(oil.data):fmt(oil.km)+' km'):'não registrada';$('hOil2').textContent=oil&&oil.km!=null?'com '+fmt(oil.km)+' km':'';
-  const so=itemStatus(ITENS[0]);$('hOilN').textContent=oil&&oil.km!=null?fmt(oil.km+5000)+' km':'--';$('hOilN2').textContent=oil?so.txt.split(' · ')[0]:'';
+  const so=itemStatus(ITENS[0]);$('hOilN').textContent=oil&&oil.km!=null?fmt(oil.km+(ITENS[0][2]||5000))+' km':'--';$('hOilN2').textContent=oil?so.txt.split(' · ')[0]:'';
   $('hRev').textContent=rev?(rev.data?dBR(rev.data):fmt(rev.km)+' km'):'não registrada';$('hRev2').textContent=rev&&rev.km!=null?'com '+fmt(rev.km)+' km':'';
   $('hCost').textContent='R$ '+fmt(sv.reduce((s,x)=>s+(x.val||0),0),2);
   $('svHist').innerHTML=sv.length?sv.slice().reverse().map((x,i)=>`<div><b>${esc(dBR(x.data))}</b>${x.km!=null?' · '+fmt(x.km)+' km':''} — ${esc(x.nome)}${x.desc?`<div class="tip">${esc(x.desc)}</div>`:''}<div class="tip">${x.val?'R$ '+fmt(x.val,2):''}${x.of?' · '+esc(x.of):''} <button data-del="${sv.length-1-i}" style="min-height:32px;font-size:13px;margin-left:8px">Apagar</button></div></div>`).join(''):'<p class="note">Nenhum serviço registrado.</p>';
@@ -1625,21 +1637,33 @@ $('perfil').onchange=()=>{store.set('perfil',$('perfil').value);aplicaPerfil()};
 aplicaPerfil();aplicaLetra();
 
 // ---------- Perfil do carro e ficha ----------
+// Banco de fichas: baixa do site quando tem internet e fica guardado no celular
+{const g=store.get('fichaCarro',null);if(g&&!VEIC[g.k])VEIC[g.k]=g.v}
+const nomeFipe=()=>{const f=store.get('fipe',null);return f?norm(f.marca+' '+f.modelo):''};
+async function baixaFichas(){try{const r=await fetch('fichas.json');if(!r.ok)return;const j=await r.json();Object.assign(VEIC,j.carros||{});
+    const k=store.get('veic',''),f=store.get('fipe',null);
+    if(k==='outro'&&f){const a=achaFicha(nomeFipe(),parseInt(f.ano)||0);if(a){store.set('veic',a);toast('Baixei a ficha do seu carro: '+VEIC[a].nome,false)}}
+    if($('onb').classList.contains('on')&&$('onbBusca')&&$('onbFipe').style.display==='none'&&!document.querySelector('#onb [name=veic]:checked'))onbRender();
+    aplicaVeic();showFicha();showMaint()}catch(e){log('Fichas: '+e.message)}}
+const marcaCarro=()=>{const v=veicAtual(),f=store.get('fipe',null),vi=vinInfo(store.get('ficha',null)?.vin);return(v?.fab||f?.marca?.replace(/^GM - |^VW - /,'').replace('VolksWagen','Volkswagen')||vi?.fab.replace(/ \(.*/,'')||'').replace(/^fabricante.*/,'')};
 function veicAtual(){return VEIC[store.get('veic','')]||null}
 function aplicaVeic(){const v=veicAtual(),o=store.get('veicOutro',{});
   const disp=v?v.disp:parseFloat(o.disp)||0,tanque=v?v.tanque:parseFloat(o.tanque)||0;
   if(disp)$('disp').value=disp,store.set('disp',String(disp));if(tanque)$('cap').value=tanque,store.set('cap',String(tanque));
+  if(v&&!DEMO)store.set('fichaCarro',{k:store.get('veic',''),v});
+  montaItens();compCarro(store.get('veic','')==='gol-g4-10',marcaCarro());$('inj').innerHTML='';renderInj();
   document.querySelector('header h1').textContent=store.get('apelido','')||(v?v.nome.replace('VW ',''):o.nome)||'Meu carro'}
 function showFicha(){
   const v=veicAtual(),f=store.get('ficha',null),o=store.get('veicOutro',{});
   const vi=f?.vin?vinInfo(f.vin):null;
   $('fichaTop').innerHTML=`<div class="g" style="margin-bottom:10px"><div class="n" style="font-size:19px;white-space:normal">${esc(v?v.nome:(o.nome||'Carro não identificado'))}</div><div class="mm">${esc(v?`${v.motor} · ${v.comb} · tanque de ${v.tanque} L`:`${o.disp?o.disp+' L · ':''}${o.tanque?'tanque de '+o.tanque+' L':''}`)}${f?`<br>Chassi: ${esc(f.vin||'o módulo não informa')}${vi?` · ${esc(vi.fab)}${vi.ano?' · ano-modelo '+vi.ano:''}`:''}<br>Lido do carro em ${esc(f.quando)}: ${f.sens} sensores, protocolo ${esc(f.proto||'--')}`:''}</div><label for="selVeic" style="margin-top:8px">Modelo do carro</label><select id="selVeic">${Object.entries(VEIC).map(([k,x])=>`<option value="${k}" ${store.get('veic','')===k?'selected':''}>${esc(x.nome)} (${esc(x.anos)})</option>`).join('')}<option value="outro" ${store.get('veic','')==='outro'?'selected':''}>Outro carro (eu preencho)</option></select></div>`;
-  $('selVeic').onchange=()=>{store.set('veic',$('selVeic').value);aplicaVeic();showFicha();showMaint()};
-  $('fichaTop').insertAdjacentHTML('beforeend',`<button id="bFipe" style="width:100%;margin-top:8px">Meu carro não está aqui: escolher na lista de todas as marcas</button><div id="fipeBox" style="display:none;margin-top:8px"><select id="fMarca"><option value="">Carregando marcas…</option></select><select id="fModelo" style="margin-top:8px" disabled><option value="">Modelo</option></select><select id="fAno" style="margin-top:8px" disabled><option value="">Ano</option></select></div>`);
-  $('bFipe').onclick=fipeAbre;
+  $('selVeic').onchange=()=>{store.set('veic',$('selVeic').value);store.set('fipe',null);aplicaVeic();showFicha();showMaint()};
+  $('fichaTop').insertAdjacentHTML('beforeend',`<button id="bFipe" style="width:100%;margin-top:8px">Buscar meu carro e baixar as informações</button><div id="fipeBox" style="display:none;margin-top:8px"></div>`);
+  infoCarro();
+  $('bFipe').onclick=()=>{$('bFipe').style.display='none';fipeAbre($('fipeBox'),()=>{aplicaVeic();showFicha();showMaint()})};
   {const nomeBusca=(v?v.nome:(o.nome||(vi?vi.fab.replace(/ \(.*/,'')+(vi.ano?' '+vi.ano:''):'')))||'';
    $('fichaTop').insertAdjacentHTML('beforeend',`<a class="lk" id="bBuscaFicha" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent('ficha técnica '+nomeBusca+' óleo do motor capacidade manual do proprietário')}" style="width:100%;justify-content:center;min-height:46px;margin-top:8px">Buscar ficha técnica deste carro na internet</a>${!v?'<div class="tip">Dica: escreva o modelo no campo "Modelo do carro" aqui embaixo para a busca ficar certinha.</div>':''}`)}
-  if(v){$('ficha').innerHTML=v.ficha.map(([t,txt,mk,obs])=>`<div><b>${esc(t)}</b><div class="tip" style="color:var(--ink)">${esc(txt)}</div>${obs?`<div class="tip" style="white-space:pre-line">${esc(obs)}</div>`:''}${mk&&marcaDe(v,mk)?`<div class="tip"><b>Marcas boas:</b> ${esc(marcaDe(v,mk))}</div>`:''}<button class="mini" data-preco="${esc(t)}">Ver preço</button></div>`).join('')}
+  if(v){$('ficha').innerHTML=v.ficha.map(([t,txt,mk,obs])=>`<div><b>${esc(t)}</b><div class="tip" style="color:var(--ink)">${esc(txt)}</div>${obs?`<div class="tip" style="white-space:pre-line">${esc(obs)}</div>`:''}${mk&&marcaDe(v,mk)?`<div class="tip"><b>Marcas boas:</b> ${esc(marcaDe(v,mk))}</div>`:''}<button class="mini" data-preco="${esc(t)}">Ver preço</button></div>`).join('')+(v.fontes?`<div class="tip">Fonte: ${v.fontes.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--acc)">revista O Mecânico${v.fontes.length>1?' '+(i+1):''}</a>`).join(', ')}. Confirme no manual antes de comprar.</div>`:'')}
   else{$('ficha').innerHTML=`<p class="note">Este modelo ainda não tem ficha pronta no app. Anote abaixo o que diz o manual do seu carro, e o app guarda para você.</p>`+[['nome','Modelo do carro (ex.: Fiat Uno 1.0 2015)'],['oleo','Óleo do motor (viscosidade, norma e litros)'],['cambio','Óleo do câmbio'],['arref','Líquido de arrefecimento'],['freio','Fluido de freio'],['pneus','Calibragem dos pneus'],['velas','Velas']].map(([k,l])=>`<label>${l}</label><input data-fic="${k}" value="${esc(o[k]||'')}">${k==='nome'?'':`<div class="tip"><b>Marcas boas:</b> ${esc(marcaDe(null,k))}</div>`}`).join('');
     document.querySelectorAll('[data-fic]').forEach(i=>i.onchange=()=>{const x=store.get('veicOutro',{});x[i.dataset.fic]=i.value;store.set('veicOutro',x);if(i.dataset.fic==='nome'){aplicaVeic();showFicha()}})}
 }
@@ -1710,25 +1734,38 @@ $('guiaClose').onclick=()=>$('guia').classList.remove('on');$('guia').onclick=e=
 // ---------- Lista de todos os carros do Brasil (tabela FIPE, grátis, precisa de internet) ----------
 const FIPE='https://parallelum.com.br/fipe/api/v1/carros/marcas';
 async function fipeGet(u){const r=await fetch(u);if(!r.ok)throw new Error('FIPE '+r.status);return r.json()}
-async function fipeAbre(){
-  const box=$('fipeBox');box.style.display='block';$('bFipe').style.display='none';
-  const fm=$('fMarca'),fo=$('fModelo'),fa=$('fAno');
-  try{const ms=await fipeGet(FIPE);fm.innerHTML='<option value="">Escolha a marca</option>'+ms.map(m=>`<option value="${m.codigo}">${esc(m.nome)}</option>`).join('');
-    const vi=vinInfo(store.get('ficha',{})?.vin||'');if(vi){const f=vi.fab.replace(/ \(.*/,'').toLowerCase();const hit=ms.find(m=>m.nome.toLowerCase().startsWith(f.slice(0,4)));if(hit){fm.value=hit.codigo;fm.onchange()}}}
-  catch(e){box.innerHTML='<p class="note">Não consegui abrir a lista agora (precisa de internet). Escreva o modelo no campo "Modelo do carro" abaixo.</p>';return}
-  fm.onchange=async()=>{fo.disabled=true;fa.disabled=true;fo.innerHTML='<option value="">Carregando…</option>';if(!fm.value)return;
-    try{const r=await fipeGet(FIPE+'/'+fm.value+'/modelos');fo.innerHTML='<option value="">Escolha o modelo</option>'+r.modelos.map(m=>`<option value="${m.codigo}">${esc(m.nome)}</option>`).join('');fo.disabled=false}catch(e){fo.innerHTML='<option value="">Sem internet</option>'}};
-  fo.onchange=async()=>{fa.disabled=true;fa.innerHTML='<option value="">Carregando…</option>';if(!fo.value)return;
-    try{const r=await fipeGet(FIPE+'/'+fm.value+'/modelos/'+fo.value+'/anos');fa.innerHTML='<option value="">Escolha o ano</option>'+r.map(a=>`<option value="${a.codigo}">${esc(a.nome.replace(/ Gasolina| Álcool| Flex| Diesel/,''))}</option>`).join('');fa.disabled=false}catch(e){fa.innerHTML='<option value="">Sem internet</option>'}};
-  fa.onchange=()=>{if(!fa.value)return;
-    const marca=fm.selectedOptions[0].text,modelo=fo.selectedOptions[0].text,ano=fa.selectedOptions[0].text;
-    const nome=marca+' '+modelo+' '+ano;const disp=(modelo.match(/\b(\d\.\d)\b/)||[])[1]||'';
-    const nn=norm(marca+' '+modelo),y=parseInt(ano)||0;
-    const k=Object.entries(VEIC).find(([kk,v])=>v.match&&v.match.every(w=>nn.includes(w))&&(!v.de||y>=v.de)&&(!v.ate||y<=v.ate))?.[0];
-    if(k){store.set('veic',k);toast('Achei a ficha completa: '+VEIC[k].nome,false)}
-    else{store.set('veic','outro');store.set('veicOutro',Object.assign(store.get('veicOutro',{}),{nome,disp}));toast('Carro escolhido: '+nome+'. Toque em "Buscar ficha técnica" para ver óleo e peças.',false)}
-    aplicaVeic();showFicha();showMaint()};
+async function fipeAbre(box,fim){
+  box.style.display='block';box.innerHTML='<select data-f="m" aria-label="Marca"><option value="">Carregando marcas…</option></select><select data-f="o" aria-label="Modelo" style="margin-top:8px" disabled><option value="">Modelo</option></select><select data-f="a" aria-label="Ano" style="margin-top:8px" disabled><option value="">Ano</option></select><p class="note" data-f="t"></p>';
+  const q=x=>box.querySelector('[data-f='+x+']'),fm=q('m'),fo=q('o'),fa=q('a'),tx=q('t');
+  const lista=(s,t,l)=>{s.innerHTML='<option value="">'+t+'</option>'+l.map(x=>`<option value="${esc(x.codigo)}">${esc(x.nome)}</option>`).join('');s.disabled=false};
+  const falhou=()=>{tx.textContent='A lista não respondeu. Veja a internet e tente de novo, ou escreva o modelo no campo do nome do carro.'};
+  fm.onchange=async()=>{const m=fm.value;fa.disabled=true;fo.disabled=true;fa.innerHTML='<option value="">Ano</option>';fo.innerHTML='<option value="">Carregando…</option>';tx.textContent='';if(!m)return;
+    try{const r=await fipeGet(FIPE+'/'+m+'/modelos');if(fm.value===m)lista(fo,'Escolha o modelo',r.modelos)}catch(e){falhou()}};
+  fo.onchange=async()=>{const o=fo.value;fa.disabled=true;fa.innerHTML='<option value="">Carregando…</option>';tx.textContent='';if(!o)return;
+    try{const r=await fipeGet(FIPE+'/'+fm.value+'/modelos/'+o+'/anos');if(fo.value===o)lista(fa,'Escolha o ano',r.map(a=>({codigo:a.codigo,nome:a.nome.replace(/^32000/,'Zero km')})))}catch(e){falhou()}};
+  fa.onchange=async()=>{if(!fa.value)return;fa.disabled=true;tx.textContent='Baixando as informações do carro…';
+    const marca=fm.selectedOptions[0].text,modelo=fo.selectedOptions[0].text,anoT=fa.selectedOptions[0].text;
+    const ano=/^Zero/.test(anoT)?String(new Date().getFullYear()):(anoT.match(/\d{4}/)||[''])[0];
+    let r={};try{r=await fipeGet(FIPE+'/'+fm.value+'/modelos/'+fo.value+'/anos/'+fa.value)}catch(e){}
+    store.set('fipe',{marca,modelo,ano,comb:r.Combustivel||'',valor:r.Valor||'',cod:r.CodigoFipe||'',mes:(r.MesReferencia||'').trim()});
+    const disp=(modelo.match(/(\d\.\d)(?!\d)/)||[])[1]||'',k=achaFicha(norm(marca+' '+modelo),parseInt(ano)||0);
+    // carro novo, ficha nova: nada do carro anterior fica misturado
+    store.set('veicOutro',{nome:(marca.replace(/^GM - |^VW - /,'')+' '+modelo+' '+ano).trim(),disp});
+    if(/flex/i.test(modelo)===false&&/^gasolina/i.test(r.Combustivel||'')){$('fuel').value='g';store.set('fuel','g')}
+    store.set('veic',k||'outro');toast(k?'Baixei a ficha: '+VEIC[k].nome:'Carro escolhido. Ainda não tenho óleo e correia desse modelo: use o botão do manual.',false);fim()};
+  try{const ms=await fipeGet(FIPE);lista(fm,'Escolha a marca',ms);
+    const vi=vinInfo(store.get('ficha',null)?.vin);if(vi){const f=vi.fab.replace(/ \(.*/,'').toLowerCase(),hit=ms.find(m=>m.nome.toLowerCase().includes(f));if(hit){fm.value=hit.codigo;fm.onchange()}}}
+  catch(e){falhou()}
 }
+// O que veio do próprio carro e da FIPE, mais os atalhos de manual, assistência e recall
+function infoCarro(){
+  const f=store.get('fipe',null),l=store.get('ficha',null),v=veicAtual(),m=marcaCarro(),nome=(f?m+' '+f.modelo+' '+f.ano:v?v.nome:store.get('veicOutro',{}).nome||'').trim();
+  const lin=[];if(f){lin.push(['Modelo',f.modelo+' '+f.ano]);if(f.comb)lin.push(['Combustível',/flex/i.test(f.modelo)?'Flex':f.comb]);if(f.valor)lin.push(['Preço na tabela FIPE',f.valor+(f.mes?' ('+f.mes+')':'')])}
+  if(l){if(l.ecu)lin.push(['Módulo do motor',l.ecu]);if(l.cal)lin.push(['Calibração',l.cal]);if(l.lista?.length)lin.push(['Sensores deste carro',l.lista.map(p=>PIDS[p]?.n).filter(Boolean).join(', ')])}
+  const G=t=>'https://www.google.com/search?q='+encodeURIComponent(t);
+  $('fichaTop').insertAdjacentHTML('beforeend',(lin.length?`<div class="g" style="margin-top:8px">${lin.map(([a,b])=>`<div class="tip" style="color:var(--ink)"><b>${esc(a)}:</b> ${esc(b)}</div>`).join('')}</div>`:'')
+   +(/diesel/i.test(f?.comb||'')?'<p class="note">Carro a diesel: o consumo calculado pelo app não vale para ele.</p>':'')
+   +(nome?`<div class="grid" id="atalhos" style="margin-top:8px"><a class="lk" target="_blank" rel="noopener" href="${G('manual do proprietário '+nome+' pdf site oficial '+m)}">Achar o manual</a><a class="lk" target="_blank" rel="noopener" href="${G('recall '+nome)}">Ver recall</a>${m?`<a class="lk" style="grid-column:1/-1" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent('concessionária assistência técnica '+m)}">Assistência ${esc(m)} perto de mim</a>`:''}</div>`:''))}
 // ---------- Reconhece o carro pelo chassi, sozinho, a cada conexão ----------
 async function identifica(){
   if(DEMO||!carOn)return;
@@ -1743,6 +1780,10 @@ async function identifica(){
       if(await ask(`Este parece ser outro carro${vi?' ('+vi.fab.replace(/ \(.*/,'')+(vi.ano?' '+vi.ano:'')+')':''}. Abrir o teste em outro carro, para não misturar com os dados do seu?`))location.href='./?outro=1';
       return}
     if(!meu&&vin)store.set('meuVin',vin);
+    {const a=store.get('ficha',null);if(!a||!a.lista||a.vin!==vin){
+      const cal=asc((bytesAfter(await send('0904',5000),'4904')||[]).slice(1)),ecu=asc((bytesAfter(await send('090A',5000),'490A')||[]).slice(1));
+      if(carOn&&sup.size){store.set('ficha',Object.assign(a||{},{vin,cal,ecu,proto,sens:sup.size,lista:ORDER.filter(p=>sup.has(p)),quando:new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}));
+        aplicaVeic();if(!document.querySelector('#fichaTop select:focus'))showFicha()}}}
     if(!store.get('veic','')){if(key)store.set('veic',key);else{store.set('veic','outro');const o=store.get('veicOutro',{});if(!o.nome&&vi)o.nome=vi.fab.replace(/ \(.*/,'')+(vi.ano?' '+vi.ano:'');store.set('veicOutro',o)}aplicaVeic();showFicha()}
     return}
   const f=Object.assign(store.get('ficha',{})||{},{vin,proto,sens:sup.size,quando:new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})});store.set('ficha',f);
@@ -1760,7 +1801,7 @@ async function lerCarro(){
   const cal=asc((bytesAfter(await send('0904',5000),'4904')||[]).slice(1));
   let comb=null;if(sup.has('51')){const v=await readPid('51');comb={1:'gasolina',8:'etanol',9:'flex'}[v]||null}
   const st=await readStatus();
-  onbFicha={vin:vin.length>=17?vin.slice(-17):vin,cal,proto,sens:sup.size,comb,mon:st?st.rows.filter(r=>r[1]).length:0,quando:new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})};
+  onbFicha={lista:ORDER.filter(p=>sup.has(p)),vin:vin.length>=17?vin.slice(-17):vin,cal,proto,sens:sup.size,comb,mon:st?st.rows.filter(r=>r[1]).length:0,quando:new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})};
   store.set('ficha',onbFicha);
   if(comb==='etanol'){$('fuel').value='e';store.set('fuel','e')}
   const vi=vinInfo(onbFicha.vin);
@@ -1788,6 +1829,8 @@ const STEPS=[
   <button class="pri" id="onbLerBtn" style="width:100%;min-height:52px">Ler o carro</button>
   <div id="onbLer" class="note" style="margin-top:10px">${onbFicha?'Já lido.':''}</div>
   <p><b>Qual é o carro?</b></p>
+  <button id="onbBusca" style="width:100%;min-height:52px">Buscar por marca, modelo e ano</button>
+  <div id="onbFipe" style="display:none;margin:8px 0"></div>
   ${Object.entries(VEIC).map(([k,v])=>`<label class="opt"><input type="radio" name="veic" value="${k}" ${store.get('veic','')===k?'checked':''}><div><b>${esc(v.nome)}</b><span class="tip">${esc(v.anos)} · ${esc(v.motor)}</span></div></label>`).join('')}
   <label class="opt"><input type="radio" name="veic" value="outro" ${store.get('veic','')==='outro'?'checked':''}><div><b>Outro carro</b><span class="tip">Você coloca os dados do manual.</span></div></label>
   <div id="onbOutro" style="display:${store.get('veic','')==='outro'?'block':'none'}"><label>Nome do carro (ex.: Fiat Uno 1.0 2015)</label><input id="oNome" value="${esc(store.get('veicOutro',{}).nome||'')}"><div class="grid"><div><label>Motor (litros, ex.: 1.0)</label><input id="oDisp" type="number" step="0.1" value="${esc(store.get('veicOutro',{}).disp||'')}"></div><div><label>Tanque (litros)</label><input id="oTanque" type="number" value="${esc(store.get('veicOutro',{}).tanque||'')}"></div></div></div>
@@ -1805,7 +1848,7 @@ const STEPS=[
 function onbSave(i){
   if(i===0){const v=document.querySelector('[name=perf]:checked')?.value;if(v){store.set('perfil',v);if(v==='simples'&&store.get('letra','1')==='1')store.set('letra','1.12');aplicaPerfil();aplicaLetra()}}
   if(i===1){$('net').value=$('onbNet').value;store.set('net',$('onbNet').value)}
-  if(i===3){const v=document.querySelector('[name=veic]:checked')?.value||'outro';store.set('veic',v);if(v==='outro')store.set('veicOutro',Object.assign(store.get('veicOutro',{}),{nome:$('oNome').value.trim(),disp:$('oDisp').value,tanque:$('oTanque').value}));store.set('apelido',$('oApelido').value.trim());aplicaVeic();showFicha()}
+  if(i===3){const v=document.querySelector('[name=veic]:checked')?.value||'outro';if(v!==store.get('veic',''))store.set('fipe',null);store.set('veic',v);if(v==='outro')store.set('veicOutro',Object.assign(store.get('veicOutro',{}),{nome:$('oNome').value.trim(),disp:$('oDisp').value,tanque:$('oTanque').value}));store.set('apelido',$('oApelido').value.trim());aplicaVeic();showFicha()}
   if(i===4){const km=parseFloat($('oKm').value);if(km>0){odoBase=km-tot.km;store.set('odoBase',odoBase)}const d=$('oOilD').value,k=parseFloat($('oOilK').value);if(d||k>0){mt.oleo={km:k>0?k:odoNow(),data:d||today()};store.set('mt',mt);sv.push({tipo:'oleo',nome:'Troca de óleo e filtro de óleo',data:d||today(),km:k>0?k:odoNow(),desc:'Anotado nos primeiros passos',val:0,of:''});store.set('sv',sv)}showMaint()}
 }
 function onbRender(){
@@ -1816,6 +1859,7 @@ function onbRender(){
   if($('onbNet'))$('onbNet').value=$('net').value;
   if($('onbCon')){$('onbCon').onclick=()=>pairNew();const tk=setInterval(()=>{if(!$('onbSt')){clearInterval(tk);return}$('onbSt').textContent='Situação: '+$('st').textContent+(carOn?' ✔':'')},700)}
   if($('onbLerBtn'))$('onbLerBtn').onclick=lerCarro;
+  if($('onbBusca'))$('onbBusca').onclick=()=>{$('onbBusca').style.display='none';fipeAbre($('onbFipe'),()=>{aplicaVeic();showFicha();showMaint();onbRender()})};
 }
 $('onbNext').onclick=()=>{onbSave(onbI);if(onbI<STEPS.length-1){onbI++;onbRender()}else{store.set('onbFeito',true);$('onb').classList.remove('on');showFicha();showMaint()}};
 $('onbBack').onclick=()=>{if(onbI===0){store.set('onbFeito',true);$('onb').classList.remove('on');return}onbI--;onbRender()};
@@ -1823,6 +1867,7 @@ function abreOnb(){onbI=0;$('guia').classList.remove('on');$('onb').classList.ad
 $('bOnbAgain').onclick=abreOnb;
 aplicaVeic();showFicha();showDocs();
 if(!store.get('onbFeito',false))abreOnb();
+baixaFichas();
 setTimeout(docsAlert,6000);
 
 // ---------- Pesquisa de preço das peças ----------

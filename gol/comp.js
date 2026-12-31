@@ -1,8 +1,8 @@
-// Peças da injeção eletrônica do Gol G4 1.0 (módulo Magneti Marelli IAW 4GV), explicadas em português simples.
+// Peças da injeção eletrônica, explicadas em português simples.
 // r: faixas de códigos de falha que pertencem a cada peça. pid: sensor ao vivo que mostra a peça funcionando.
 window.COMP=[
  {id:'modulo',n:'Módulo de injeção (ECU)',r:[[600,606],[685,685],[641,641],[651,651]],pid:'42',
-  o:'É o "cérebro" do motor. Lê todos os sensores e decide quanto combustível injetar e quando soltar a faísca. No Gol G4 é um Magneti Marelli IAW 4GV.',
+  o:'É o "cérebro" do motor. Lê todos os sensores e decide quanto combustível injetar e quando soltar a faísca.',gol:' No Gol G4 é um Magneti Marelli IAW 4GV.',
   s:'Carro morrendo do nada, luz da injeção piscando, sem comunicação com o scanner.',f:'Antes de culpar o módulo, confira bateria, cabos terra e fusíveis. Módulo com defeito é raro.'},
  {id:'map',n:'Sensor MAP (pressão do coletor)',r:[[105,109]],pid:'0B',
   o:'Fica no coletor de admissão e mede o vácuo dentro dele. É com ele que o módulo calcula quanto ar está entrando no motor.',
@@ -12,7 +12,7 @@ window.COMP=[
   s:'Carro difícil de pegar frio, consumo alto, ventoinha ligada direto ou não ligando.',f:'Confira o conector e o nível de água. É uma peça barata.'},
  {id:'iat',n:'Sensor de temperatura do ar',r:[[110,114]],pid:'0F',
   o:'Mede a temperatura do ar que entra no motor. Ar frio é mais denso, então o módulo coloca mais combustível.',
-  s:'Pequenas falhas de mistura, consumo um pouco maior.',f:'No Gol ele costuma vir junto do sensor MAP. Confira o conector.'},
+  s:'Pequenas falhas de mistura, consumo um pouco maior.',f:'Em muitos carros ele vem junto do sensor MAP. Confira o conector.'},
  {id:'tps',n:'Borboleta / sensor TPS',r:[[120,124],[505,507],[638,638],[2135,2135]],pid:'11',
   o:'O corpo de borboleta controla a entrada de ar quando você pisa no acelerador. O sensor TPS diz ao módulo o quanto ela está aberta.',
   s:'Marcha lenta alta ou baixa, carro morrendo ao parar, trancos ao acelerar.',f:'Limpeza do corpo de borboleta resolve muita coisa. Depois de limpar, faça a readaptação.'},
@@ -48,6 +48,10 @@ window.COMP=[
   s:'Velocímetro parado ou oscilando.',f:'Confira o conector no câmbio.'},
  {id:'eletrica',n:'Tensão da bateria e lâmpada da injeção',r:[[560,563],[650,650]],pid:'42',
   o:'O módulo confere a tensão da bateria e também se a lâmpada da injeção no painel está funcionando.',
-  s:'Luz da injeção que não acende ao ligar a chave (no seu Gol ela estava queimada).',f:'Bateria e alternador bons, e lâmpada do painel trocada.'}
+  s:'Luz da injeção que não acende ao ligar a chave.',f:'Bateria e alternador bons, e lâmpada do painel trocada.'}
 ];
 window.compOf=function(code){if(!code||code[0]!=='P')return null;const n=parseInt(code.slice(1),10);if(code[1]!=='0'&&code[1]!=='2')return null;return window.COMP.find(c=>c.r.some(([a,b])=>n>=a&&n<=b))||null};
+
+// As explicações acompanham o carro: detalhes próprios de um modelo só aparecem nele
+window.compCarro=function(gol,fab){for(const c of window.COMP){if(c.base==null)c.base=c.o;c.o=c.base+(gol&&c.gol||'')}
+  window.DTC_FAM.P1=fab?'Código próprio da '+fab:'Código próprio do fabricante do carro'};
